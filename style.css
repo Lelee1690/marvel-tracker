@@ -1,0 +1,121 @@
+:root {
+    color-scheme: dark;
+}
+
+body {
+    background-color: #0b0c14;
+    background-image:
+    radial-gradient(circle at 12% 8%, rgba(226, 54, 54, 0.14) 0%, transparent 38%),
+    radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.14) 0%, transparent 40%),
+    radial-gradient(circle at 50% 90%, rgba(192, 132, 252, 0.08) 0%, transparent 45%);
+    background-attachment: fixed;
+    color: #f3f4f8;
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+    overflow-x: hidden;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: max(28px, env(safe-area-inset-bottom));
+}
+
+/* Hide scrollbar for horizontal filter pills */
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* Glassmorphism panels */
+.glass-panel {
+    background: rgba(15, 20, 34, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-sticky {
+    background: rgba(9, 11, 18, 0.88);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Custom animated checkbox */
+.custom-check {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
+    border-radius: 8px;
+    border: 2px solid rgba(148, 163, 184, 0.45);
+    background: rgba(15, 23, 42, 0.6);
+    display: grid;
+    place-content: center;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.custom-check:hover {
+    border-color: rgba(255, 255, 255, 0.8);
+}
+
+.custom-check::before {
+    content: "";
+    width: 14px;
+    height: 14px;
+    transform: scale(0);
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    background-color: #090B12;
+    clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+}
+
+.custom-check:checked {
+    background: var(--accent-color, #38BDF8);
+    border-color: var(--accent-color, #38BDF8);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--accent-color, #38BDF8) 45%, transparent);
+}
+
+.custom-check:checked::before {
+    transform: scale(1);
+}
+
+/* Star rating */
+.star-btn {
+    transition: transform 0.15s ease, color 0.15s ease;
+}
+.star-btn:active {
+    transform: scale(1.25);
+}
+
+/* Smooth accordion */
+.detail-panel {
+    animation: fadeSlide 0.2s ease-out;
+}
+
+@keyframes fadeSlide {
+    from {
+    opacity: 0;
+    transform: translateY(-4px);
+    }
+    to {
+    opacity: 1;
+    transform: translateY(0);
+    }
+}
+
+/* Doomsday glow */
+.doomsday-badge {
+    background: rgba(34, 197, 94, 0.16);
+    color: #4ADE80;
+    border: 1px solid rgba(74, 222, 128, 0.45);
+    box-shadow: 0 0 10px rgba(34, 197, 94, 0.2);
+}
+
+.custom-badge {
+    background: rgba(168, 85, 247, 0.18);
+    color: #D8B4FE;
+    border: 1px solid rgba(192, 132, 252, 0.45);
+}
