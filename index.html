@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Marvel Multiverse Tracker — La Checklist Completa</title>
+  <meta name="theme-color" content="#0b0c14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Marvel Tracker" />
+  <meta name="application-name" content="Marvel Tracker" />
+  <link id="faviconSvg" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0c14'/%3E%3Ccircle cx='50' cy='50' r='38' fill='none' stroke='%2338BDF8' stroke-width='4'/%3E%3Ctext x='50' y='67' font-family='Arial Black,sans-serif' font-size='52' font-weight='900' fill='%23E23636' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="pngIcon" rel="icon" type="image/png" sizes="512x512" href="" />
+  <link id="pwaManifest" rel="manifest" href="" />
+
+  <!-- Google Fonts: Bebas Neue & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Bebas Neue"', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            bgDeep: '#090B12',
+            cardGlass: 'rgba(17, 22, 36, 0.72)',
+            marvelRed: '#E23636',
+            multiverseCyan: '#38BDF8',
+            foxGold: '#F59E0B',
+            sonyPurple: '#C084FC',
+            tvEmerald: '#10B981',
+            legacyOrange: '#FB923C',
+            animLime: '#84CC16',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      background-color: #0b0c14;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(226, 54, 54, 0.14) 0%, transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(192, 132, 252, 0.08) 0%, transparent 45%);
+      background-attachment: fixed;
+      color: #f3f4f8;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+      overflow-x: hidden;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: max(28px, env(safe-area-inset-bottom));
+    }
+
+    /* Hide scrollbar for horizontal filter pills */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Glassmorphism panels */
+    .glass-panel {
+      background: rgba(15, 20, 34, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-sticky {
+      background: rgba(9, 11, 18, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Custom animated checkbox */
+    .custom-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 26px;
+      height: 26px;
+      min-width: 26px;
+      border-radius: 8px;
+      border: 2px solid rgba(148, 163, 184, 0.45);
+      background: rgba(15, 23, 42, 0.6);
+      display: grid;
+      place-content: center;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .custom-check:hover {
+      border-color: rgba(255, 255, 255, 0.8);
+    }
+
+    .custom-check::before {
+      content: "";
+      width: 14px;
+      height: 14px;
+      transform: scale(0);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      background-color: #090B12;
+      clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+    }
+
+    .custom-check:checked {
+      background: var(--accent-color, #38BDF8);
+      border-color: var(--accent-color, #38BDF8);
+      box-shadow: 0 0 12px color-mix(in srgb, var(--accent-color, #38BDF8) 45%, transparent);
+    }
+
+    .custom-check:checked::before {
+      transform: scale(1);
+    }
+
+    /* Star rating */
+    .star-btn {
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+    .star-btn:active {
+      transform: scale(1.25);
+    }
+
+    /* Smooth accordion */
+    .detail-panel {
+      animation: fadeSlide 0.2s ease-out;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Doomsday glow */
+    .doomsday-badge {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ADE80;
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.2);
+    }
+
+    .custom-badge {
+      background: rgba(168, 85, 247, 0.18);
+      color: #D8B4FE;
+      border: 1px solid rgba(192, 132, 252, 0.45);
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+
+  <!-- TOP HERO HEADER -->
+  <header class="relative pt-5 pb-4 px-4 max-w-5xl mx-auto">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold tracking-wider uppercase text-sky-300 mb-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="headerTotalBadge">Aggiornato a Dicembre 2026 • 162 Titoli</span>
+        </div>
+        <h1 class="font-display text-4xl sm:text-5xl tracking-wide text-white leading-none">
+          MARVEL <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-sky-400 to-purple-400">MULTIVERSE TRACKER</span>
+        </h1>
+        <p class="text-slate-400 text-sm mt-1">La checklist completa di film, serie, speciali, universi alternativi e animazione.</p>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="flex flex-wrap items-center gap-2 self-start sm:self-end">
+        <button id="btnOpenAddModal" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-purple-500 text-white text-xs font-bold shadow-lg shadow-sky-500/20 hover:brightness-110 active:scale-95 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+          Aggiungi
+        </button>
+        <button id="btnToggleExpandAll" class="px-3 py-2 rounded-xl glass-panel text-xs font-semibold text-slate-200 hover:bg-white/10 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+          <span id="labelExpandAll">Comprimi</span>
+        </button>
+        <button id="btnOpenDataModal" class="px-3 py-2 rounded-xl glass-panel text-xs font-semibold text-slate-200 hover:bg-white/10 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21 3.582 4-8 4s-8-1.79-8-4"/></svg>
+          Gestione Dati
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- STICKY COMPACT DASHBOARD & CONTROLS -->
+  <div class="sticky top-0 z-30 glass-sticky">
+    <div class="max-w-5xl mx-auto px-4 py-3 space-y-3">
+
+      <!-- Global Progress Bar + Stats -->
+      <div class="flex flex-col gap-1.5">
+        <div class="flex items-center justify-between text-xs sm:text-sm">
+          <div class="flex items-center gap-2 font-semibold text-white">
+            <span id="globalPercent" class="text-sky-400 font-extrabold text-base sm:text-lg">0%</span>
+            <span class="text-slate-300"><span id="globalWatchedCount">0</span> / <span id="globalTotalCount">162</span> visti</span>
+          </div>
+          <div class="text-slate-400 text-xs font-medium">
+            ⏱️ <span id="globalWatchedHours" class="text-slate-200 font-semibold">0h</span> / <span id="globalTotalHours">0h</span>
+          </div>
+        </div>
+        <div class="w-full h-2 rounded-full bg-slate-800/90 overflow-hidden">
+          <div id="globalProgressBar" class="h-full rounded-full bg-gradient-to-r from-red-500 via-sky-400 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Search + View Mode Switcher -->
+      <div class="flex flex-col sm:flex-row gap-2">
+        <!-- Search Input -->
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Cerca titolo, anno, universo (es. Terra-616, Loki, 2026)..."
+            class="w-full pl-10 pr-9 py-2 rounded-xl bg-slate-900/90 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/70 transition"
+          />
+          <button id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- View Mode Switcher -->
+        <div class="flex bg-slate-900/90 p-1 rounded-xl border border-white/10 shrink-0">
+          <button data-view="category" class="view-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition">Per Saga</button>
+          <button data-view="timeline" class="view-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition">Cronologico</button>
+          <button data-view="release" class="view-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition">Uscita</button>
+        </div>
+      </div>
+
+      <!-- Horizontal Scrollable Filter Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        <!-- Special Doomsday Filter -->
+        <button id="btnDoomsdayFilter" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5 bg-emerald-500/10 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/20">
+          🔥 Road to Doomsday
+        </button>
+
+        <div class="h-4 w-px bg-white/10 shrink-0"></div>
+
+        <!-- Status Filters -->
+        <button data-status="all" class="status-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition">Tutti</button>
+        <button data-status="unwatched" class="status-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition">Da vedere</button>
+        <button data-status="watched" class="status-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition">Visti</button>
+
+        <div class="h-4 w-px bg-white/10 shrink-0"></div>
+
+        <!-- Format Filters -->
+        <button data-format="all" class="format-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition">Ogni formato</button>
+        <button data-format="M" class="format-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition">Film [M]</button>
+        <button data-format="S" class="format-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition">Serie [S]</button>
+        <button data-format="SP" class="format-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition">Speciali [SP]</button>
+        <button data-format="A" class="format-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition">Animazione [A]</button>
+
+        <div class="h-4 w-px bg-white/10 shrink-0"></div>
+
+        <!-- Custom Titles Filter -->
+        <button id="btnCustomFilter" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5 bg-purple-500/10 text-purple-300 border-purple-500/30 hover:bg-purple-500/20">
+          ✨ Personalizzati
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main id="appContent" class="max-w-5xl mx-auto px-4 pt-5 space-y-5"></main>
+
+  <!-- EMPTY STATE -->
+  <div id="emptyState" class="hidden max-w-md mx-auto text-center py-16 px-4">
+    <div class="text-4xl mb-3">🌌</div>
+    <h3 class="font-display text-2xl text-white tracking-wide">Nessun titolo trovato</h3>
+    <p class="text-slate-400 text-sm mt-1">Prova a cambiare i filtri o la parola cercata nel Multiverso.</p>
+    <button id="btnResetFilters" class="mt-4 px-4 py-2 rounded-xl bg-sky-500/20 text-sky-300 border border-sky-400/30 text-xs font-semibold hover:bg-sky-500/30 transition">
+      Ripristina tutti i filtri
+    </button>
+  </div>
+
+  <!-- ADD / EDIT CUSTOM TITLE MODAL -->
+  <div id="titleModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-panel rounded-2xl max-w-xl w-full p-5 sm:p-6 border border-white/15 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h2 id="titleModalHeading" class="font-display text-2xl tracking-wide text-white">Aggiungi Nuovo Titolo</h2>
+        <button id="btnCloseTitleModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="customTitleForm" class="space-y-3.5 text-xs">
+        <input type="hidden" id="ctEditId" value="" />
+
+        <!-- Titolo & Anno -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2 space-y-1">
+            <label class="block font-semibold text-slate-300">Titolo *</label>
+            <input id="ctTitle" type="text" required placeholder="es. Avengers: Secret Wars" class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white focus:outline-none focus:border-sky-400" />
+          </div>
+          <div class="space-y-1">
+            <label class="block font-semibold text-slate-300">Anno uscita *</label>
+            <input id="ctYear" type="number" required min="1940" max="2100" placeholder="2027" class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white focus:outline-none focus:border-sky-400" />
+          </div>
+        </div>
+
+        <!-- Saga & Fase -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label class="block font-semibold text-slate-300">Categoria / Saga *</label>
+            <select id="ctSection" required class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white focus:outline-none focus:border-sky-400"></select>
+          </div>
+          <div class="space-y-1">
+            <label class="block font-semibold text-slate-300">Sottocategoria / Fase</label>
+            <input id="ctSubPhase" type="text" list="phaseSuggestions" placeholder="es. Fase 7 o Mutant Saga" class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white focus:outline-none focus:border-sky-400" />
+            <datalist id="phaseSuggestions"></datalist>
+          </div>
+        </div>
+
+        <!-- Formato & Durata -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label class="block font-semibold text-slate-300">Formato *</label>
+            <select id="ctType" required class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white focus:outline-none focus:border-sky-400">
+              <option value="M">[M] Film</option>
+              <option value="S">[S] Serie TV</option>
+              <option value="SP">[SP] Speciale / One-Shot</option>
+              <option value="A">[A] Animazione</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label class="block font-semibold text-slate-300">Durata (Ore & Minuti)</label>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="ctHours" type="number" min="0" max="500" placeholder="Ore (es. 2)" class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white focus:outline-none focus:border-sky-400" />
+              <input id="ctMinutes" type="number" min="0" max="59" placeholder="Min (es. 15)" class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white focus:outline-none focus:border-sky-400" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Episodi (opzionale) & Universo -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label class="block font-semibold text-slate-300">Universo / Realtà</label>
+            <input id="ctUniverse" type="text" list="universeSuggestions" placeholder="es. Terra-616" class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white focus:outline-none focus:border-sky-400" />
+            <datalist id="universeSuggestions">
+              <option value="Terra-616"></option>
+              <option value="Terra-828"></option>
+              <option value="Terra-10005"></option>
+              <option value="Terra-688 (SSU)"></option>
+              <option value="Terra-92131"></option>
+              <option value="Multiverso"></option>
+              <option value="Spider-Verse"></option>
+            </datalist>
+          </div>
+          <div class="space-y-1">
+            <label class="block font-semibold text-slate-300">Collocazione temporale</label>
+            <input id="ctTimelineLabel" type="text" placeholder="es. 2028 o Post-Doomsday" class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white focus:outline-none focus:border-sky-400" />
+          </div>
+        </div>
+
+        <!-- Ordini numerici opzionali & Episodi -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="space-y-1">
+            <label class="block font-semibold text-slate-300">Episodi (opz.)</label>
+            <input id="ctEpisodes" type="text" placeholder="es. 8 ep" class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white focus:outline-none focus:border-sky-400" />
+          </div>
+          <div class="space-y-1">
+            <label class="block font-semibold text-slate-300">Ord. Cronologico</label>
+            <input id="ctTimelineSort" type="number" step="0.01" placeholder="Auto dall'anno" class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white focus:outline-none focus:border-sky-400" />
+          </div>
+          <div class="space-y-1">
+            <label class="block font-semibold text-slate-300">Ord. Uscita</label>
+            <input id="ctReleaseSort" type="number" step="0.01" placeholder="Auto dall'anno" class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white focus:outline-none focus:border-sky-400" />
+          </div>
+        </div>
+
+        <!-- Flag Checkbox -->
+        <div class="flex flex-wrap gap-4 py-1">
+          <label class="inline-flex items-center gap-2 cursor-pointer text-slate-200 font-medium">
+            <input id="ctDoomsday" type="checkbox" class="w-4 h-4 rounded accent-emerald-400" />
+            🔥 Includi in Road to Doomsday
+          </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer text-slate-200 font-medium">
+            <input id="ctWatched" type="checkbox" class="w-4 h-4 rounded accent-sky-400" />
+            ✅ Segna già come visto
+          </label>
+        </div>
+
+        <!-- Sinossi -->
+        <div class="space-y-1">
+          <label class="block font-semibold text-slate-300">Sinossi / Descrizione</label>
+          <textarea id="ctDesc" rows="2" placeholder="Breve descrizione del film o della serie..." class="w-full p-2.5 rounded-xl bg-slate-950/80 border border-white/10 text-white focus:outline-none focus:border-sky-400"></textarea>
+        </div>
+
+        <!-- Voto iniziale & Note -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-start">
+          <div class="space-y-1">
+            <label class="block font-semibold text-slate-300">Voto iniziale</label>
+            <select id="ctRating" class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white focus:outline-none focus:border-sky-400">
+              <option value="0">Nessun voto</option>
+              <option value="1">★ 1 / 5</option>
+              <option value="2">★★ 2 / 5</option>
+              <option value="3">★★★ 3 / 5</option>
+              <option value="4">★★★★ 4 / 5</option>
+              <option value="5">★★★★★ 5 / 5</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2 space-y-1">
+            <label class="block font-semibold text-slate-300">Note personali (opz.)</label>
+            <input id="ctNote" type="text" placeholder="Appunti personali..." class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white focus:outline-none focus:border-sky-400" />
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <div class="flex justify-end gap-2 pt-2 border-t border-white/10">
+          <button type="button" id="btnCancelTitleModal" class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-slate-300 font-semibold hover:bg-white/10 transition">Annulla</button>
+          <button type="submit" id="btnSaveCustomTitle" class="px-5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-purple-500 text-white font-bold shadow-lg hover:brightness-110 transition">Salva Titolo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- DATA MANAGEMENT MODAL -->
+  <div id="dataModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-panel rounded-2xl max-w-lg w-full p-5 sm:p-6 border border-white/15 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h2 class="font-display text-2xl tracking-wide text-white">Gestione Dati & Backup</h2>
+        <button id="btnCloseDataModal" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Tutti i tuoi progressi, le valutazioni a stelle e le note personali sono salvati automaticamente nel browser (<code class="text-sky-300">localStorage</code>). Qui puoi esportare o importare un backup JSON per trasferirli su un altro dispositivo.
+      </p>
+
+      <!-- Export -->
+      <div class="space-y-2">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Esporta Backup</h3>
+        <div class="flex flex-wrap gap-2">
+          <button id="btnDownloadJson" class="flex-1 py-2.5 px-3 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-semibold hover:bg-sky-500/30 transition">
+            ⬇️ Scarica file .JSON
+          </button>
+          <button id="btnCopyJson" class="flex-1 py-2.5 px-3 rounded-xl bg-white/5 border border-white/15 text-slate-200 text-xs font-semibold hover:bg-white/10 transition">
+            📋 Copia JSON
+          </button>
+        </div>
+      </div>
+
+      <!-- Import -->
+      <div class="space-y-2">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Importa Backup</h3>
+        <textarea id="importJsonArea" rows="3" placeholder="Incolla qui il testo JSON del tuo backup..." class="w-full p-3 rounded-xl bg-slate-950/80 border border-white/10 text-xs text-slate-200 font-mono focus:outline-none focus:border-sky-400"></textarea>
+        <div class="flex flex-wrap gap-2">
+          <button id="btnImportJsonText" class="flex-1 py-2 px-3 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-semibold hover:bg-emerald-500/30 transition">
+            ✅ Importa dal testo
+          </button>
+          <label class="flex-1 py-2 px-3 rounded-xl bg-white/5 border border-white/15 text-slate-200 text-xs font-semibold hover:bg-white/10 transition text-center cursor-pointer">
+            📂 Carica file .JSON
+            <input id="importJsonFile" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- PWA Kit for GitHub Pages -->
+      <div class="pt-3 border-t border-white/10 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300">Kit PWA per GitHub Pages</h3>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30 font-semibold">iOS & Android</span>
+        </div>
+        <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-950/70 border border-white/10">
+          <img id="pwaIconPreview" alt="Anteprima icona PWA" class="w-14 h-14 rounded-2xl border border-white/15 shadow-lg shrink-0" />
+          <div class="text-[11px] text-slate-400 leading-relaxed">
+            L'app genera già icona e manifest in automatico. Per la massima compatibilità su Safari iOS, scarica questi due file e caricali nella tua repo GitHub accanto a <code class="text-slate-200">index.html</code>.
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btnDownloadIcon" class="flex-1 py-2 px-3 rounded-xl bg-purple-500/20 border border-purple-400/40 text-purple-200 text-xs font-semibold hover:bg-purple-500/30 transition">
+            🖼️ Scarica apple-touch-icon.png
+          </button>
+          <button id="btnDownloadManifest" class="flex-1 py-2 px-3 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-semibold hover:bg-sky-500/30 transition">
+            📄 Scarica manifest.json
+          </button>
+        </div>
+      </div>
+
+      <!-- Danger Zone / Resets -->
+      <div class="pt-3 border-t border-white/10 space-y-2">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">Ripristino</h3>
+        <div class="flex flex-wrap gap-2">
+          <button id="btnRestoreInitial" class="flex-1 py-2.5 px-3 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-200 text-xs font-semibold hover:bg-amber-500/25 transition">
+            🔄 Ripristina già visti iniziali
+          </button>
+          <button id="btnClearAll" class="flex-1 py-2.5 px-3 rounded-xl bg-red-500/15 border border-red-400/30 text-red-200 text-xs font-semibold hover:bg-red-500/25 transition">
+            🗑️ Svuota tutto
+          </button>
+        </div>
+        <!-- Inline confirmation box -->
+        <div id="confirmBox" class="hidden p-3 rounded-xl bg-red-950/60 border border-red-500/40 space-y-2">
+          <p id="confirmMessage" class="text-xs text-red-200 font-medium"></p>
+          <div class="flex gap-2">
+            <button id="btnConfirmYes" class="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-500">Conferma</button>
+            <button id="btnConfirmNo" class="px-3 py-1.5 rounded-lg bg-white/10 text-slate-200 text-xs font-semibold hover:bg-white/20">Annulla</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 border border-white/15 text-xs font-semibold text-white shadow-xl opacity-0 pointer-events-none transition-all duration-300 translate-y-3"></div>
+
+  <script>
+    /*************************************************************************
+     * 1. CONFIGURAZIONE SEZIONI & METADATI
+     *************************************************************************/
+    const SECTIONS = [
+      { id: 'infinity', title: 'MCU: The Infinity Saga', subtitle: 'Fasi 1, 2 e 3', color: '#E23636', badgeBg: 'rgba(226,54,54,0.16)' },
+      { id: 'multiverse', title: 'MCU: The Multiverse Saga', subtitle: 'Fasi 4, 5 e 6 • Road to Secret Wars', color: '#38BDF8', badgeBg: 'rgba(56,189,248,0.16)' },
+      { id: 'fox', title: 'The Fox X-Men Universe', subtitle: 'Terra-10005 & affini', color: '#F59E0B', badgeBg: 'rgba(245,158,11,0.16)' },
+      { id: 'sony', title: 'Sony Spider-Man & Spider-Verse', subtitle: 'Raimi, Webb, SSU e Animazione Sony', color: '#C084FC', badgeBg: 'rgba(192,132,252,0.16)' },
+      { id: 'tvlegacy', title: 'Marvel Television Legacy', subtitle: 'Netflix/Defenders, ABC, Hulu & Freeform', color: '#10B981', badgeBg: 'rgba(16,185,129,0.16)' },
+      { id: 'filmlegacy', title: 'Film Marvel Legacy (Pre-MCU)', subtitle: 'I classici e gli universi paralleli pre-2008 e oltre', color: '#FB923C', badgeBg: 'rgba(251,146,60,0.16)' },
+      { id: 'animation', title: 'Animazione Marvel & Multiverso Animato', subtitle: 'Terra-92131, Disney & Hulu', color: '#84CC16', badgeBg: 'rgba(132,204,22,0.16)' }
+    ];
+
+    const FORMAT_META = {
+      M:  { label: 'M',  full: 'Film',       classes: 'bg-red-500/20 text-red-300 border-red-500/30' },
+      S:  { label: 'S',  full: 'Serie TV',   classes: 'bg-sky-500/20 text-sky-300 border-sky-500/30' },
+      SP: { label: 'SP', full: 'Speciale',   classes: 'bg-purple-500/20 text-purple-300 border-purple-500/30' },
+      A:  { label: 'A',  full: 'Animazione', classes: 'bg-lime-500/20 text-lime-300 border-lime-500/30' }
+    };
+
+    /*************************************************************************
+     * 2. CATALOGO COMPLETO DEI 162 TITOLI MARVEL
+     *************************************************************************/
+    const CATALOG = [
+      // ==================== SEZIONE 1: INFINITY SAGA ====================
+      // Fase 1
+      { id: 1, section: 'infinity', subPhase: 'Fase 1', title: 'Iron Man', year: 2008, releaseSort: 2008.05, type: 'M', duration: 126, universe: 'Terra-616', timelineLabel: '2010', timelineSort: 2010.1, isDoomsdayKey: false, desc: 'La nascita dell\'MCU: il genio miliardario Tony Stark costruisce la prima armatura e diventa Iron Man.' },
+      { id: 2, section: 'infinity', subPhase: 'Fase 1', title: 'L\'incredibile Hulk', year: 2008, releaseSort: 2008.06, type: 'M', duration: 112, universe: 'Terra-616', timelineLabel: '2011', timelineSort: 2011.2, isDoomsdayKey: false, desc: 'Bruce Banner in fuga cerca una cura per le radiazioni gamma mentre affronta Abominio e il Generale Ross.' },
+      { id: 3, section: 'infinity', subPhase: 'Fase 1', title: 'Iron Man 2', year: 2010, releaseSort: 2010.05, type: 'M', duration: 124, universe: 'Terra-616', timelineLabel: '2011', timelineSort: 2011.1, isDoomsdayKey: false, desc: 'Tony affronta Whiplash e il decadimento del reattore Arc; debuttano Vedova Nera e War Machine.' },
+      { id: 4, section: 'infinity', subPhase: 'Fase 1', title: 'One-Shot: Il Consulente', year: 2011, releaseSort: 2011.09, type: 'SP', duration: 4, universe: 'Terra-616', timelineLabel: '2011', timelineSort: 2011.4, isDoomsdayKey: false, desc: 'Gli agenti Coulson e Sitwell mandano Tony Stark dal Generale Ross per sabotare l\'ingresso di Abominio negli Avengers.' },
+      { id: 5, section: 'infinity', subPhase: 'Fase 1', title: 'One-Shot: Scena comica nel raggiungere il martello di Thor', year: 2011, releaseSort: 2011.10, type: 'SP', duration: 4, universe: 'Terra-616', timelineLabel: '2011', timelineSort: 2011.25, isDoomsdayKey: false, desc: 'Phil Coulson sventa una rapina in una stazione di servizio mentre viaggia verso il cratere di Mjolnir.' },
+      { id: 6, section: 'infinity', subPhase: 'Fase 1', title: 'Thor', year: 2011, releaseSort: 2011.04, type: 'M', duration: 115, universe: 'Terra-616', timelineLabel: '2011', timelineSort: 2011.3, isDoomsdayKey: false, desc: 'Esiliato sulla Terra da Odino, il Dio del Tuono impara l\'umiltà e affronta gli intrighi del fratello Loki.' },
+      { id: 7, section: 'infinity', subPhase: 'Fase 1', title: 'Captain America: Il primo Vendicatore', year: 2011, releaseSort: 2011.07, type: 'M', duration: 124, universe: 'Terra-616', timelineLabel: '1942-1945', timelineSort: 1943.0, isDoomsdayKey: false, desc: 'Durante la Seconda Guerra Mondiale, Steve Rogers diventa il super-soldato Captain America contro l\'Hydra e il Teschio Rosso.' },
+      { id: 8, section: 'infinity', subPhase: 'Fase 1', title: 'One-Shot: Agent Carter', year: 2013, releaseSort: 2013.09, type: 'SP', duration: 15, universe: 'Terra-616', timelineLabel: '1946', timelineSort: 1946.0, isDoomsdayKey: false, desc: 'Peggy Carter recupera il misterioso siero Zodiac e getta le basi per la fondazione dello S.H.I.E.L.D.' },
+      { id: 9, section: 'infinity', subPhase: 'Fase 1', title: 'The Avengers', year: 2012, releaseSort: 2012.04, type: 'M', duration: 143, universe: 'Terra-616', timelineLabel: '2012', timelineSort: 2012.4, isDoomsdayKey: true, desc: 'La prima storica riunione degli Avengers per fermare l\'invasione Chitauri di Loki a New York.' },
+      { id: 10, section: 'infinity', subPhase: 'Fase 1', title: 'One-Shot: Item 47', year: 2012, releaseSort: 2012.09, type: 'SP', duration: 12, universe: 'Terra-616', timelineLabel: '2012', timelineSort: 2012.5, isDoomsdayKey: false, desc: 'Una coppia trova un\'arma aliena Chitauri tra le macerie di New York e la usa per rapinare banche.' },
+
+      // Fase 2
+      { id: 11, section: 'infinity', subPhase: 'Fase 2', title: 'Iron Man 3', year: 2013, releaseSort: 2013.04, type: 'M', duration: 130, universe: 'Terra-616', timelineLabel: 'Dic 2012', timelineSort: 2012.9, isDoomsdayKey: false, desc: 'Traumatizzato dalla battaglia di New York, Tony Stark affronta Aldrich Killian e il virus Extremis.' },
+      { id: 12, section: 'infinity', subPhase: 'Fase 2', title: 'One-Shot: Viva il Re (All Hail the King)', year: 2014, releaseSort: 2014.02, type: 'SP', duration: 14, universe: 'Terra-616', timelineLabel: '2013', timelineSort: 2013.2, isDoomsdayKey: false, desc: 'Trevor Slattery in prigione scopre che il vero Mandarino dei Dieci Anelli esiste davvero.' },
+      { id: 13, section: 'infinity', subPhase: 'Fase 2', title: 'Thor: The Dark World', year: 2013, releaseSort: 2013.11, type: 'M', duration: 112, universe: 'Terra-616', timelineLabel: '2013', timelineSort: 2013.8, isDoomsdayKey: false, desc: 'Thor e Loki si alleano contro gli Elfi Oscuri di Malekith per proteggere Jane Foster e la Gemma della Realtà.' },
+      { id: 14, section: 'infinity', subPhase: 'Fase 2', title: 'Captain America: The Winter Soldier', year: 2014, releaseSort: 2014.03, type: 'M', duration: 136, universe: 'Terra-616', timelineLabel: '2014', timelineSort: 2014.2, isDoomsdayKey: false, desc: 'Steve Rogers smaschera l\'infiltrazione dell\'Hydra nello S.H.I.E.L.D. e ritrova l\'amico Bucky come Soldato d\'Inverno.' },
+      { id: 15, section: 'infinity', subPhase: 'Fase 2', title: 'Guardiani della Galassia', year: 2014, releaseSort: 2014.08, type: 'M', duration: 121, universe: 'Terra-616', timelineLabel: '2014', timelineSort: 2014.5, isDoomsdayKey: false, desc: 'Cinque fuorilegge spaziali si uniscono per impedire a Ronan l\'Accusatore di usare la Gemma del Potere.' },
+      { id: 16, section: 'infinity', subPhase: 'Fase 2', title: 'Avengers: Age of Ultron', year: 2015, releaseSort: 2015.04, type: 'M', duration: 141, universe: 'Terra-616', timelineLabel: '2015', timelineSort: 2015.4, isDoomsdayKey: false, desc: 'Un\'IA creata da Tony Stark sfugge al controllo; nascono Visione e i gemelli Maximoff (Wanda e Pietro).' },
+      { id: 17, section: 'infinity', subPhase: 'Fase 2', title: 'Ant-Man', year: 2015, releaseSort: 2015.07, type: 'M', duration: 117, universe: 'Terra-616', timelineLabel: '2015', timelineSort: 2015.7, isDoomsdayKey: false, desc: 'Il ladro Scott Lang eredita la tuta rimpicciolente di Hank Pym e introduce il Regno Quantico.' },
+      { id: 18, section: 'infinity', subPhase: 'Fase 2', title: 'WHIH Newsfront', year: 2015, releaseSort: 2015.08, type: 'SP', duration: 30, episodes: '10 web-ep', universe: 'Terra-616', timelineLabel: '2015-2016', timelineSort: 2015.9, isDoomsdayKey: false, desc: 'Telegiornali in-universe condotti da Christine Everhart che collegano Ant-Man e Civil War.' },
+
+      // Fase 3
+      { id: 19, section: 'infinity', subPhase: 'Fase 3', title: 'Captain America: Civil War', year: 2016, releaseSort: 2016.05, type: 'M', duration: 147, universe: 'Terra-616', timelineLabel: '2016', timelineSort: 2016.3, isDoomsdayKey: false, desc: 'Gli Accordi di Sokovia spaccano gli Avengers tra Team Cap e Team Iron Man; debuttano Black Panther e Spider-Man.' },
+      { id: 20, section: 'infinity', subPhase: 'Fase 3', title: 'Black Widow', year: 2021, releaseSort: 2021.07, type: 'M', duration: 134, universe: 'Terra-616', timelineLabel: '2016 (post-Civil War)', timelineSort: 2016.4, isDoomsdayKey: true, desc: 'Natasha affronta il proprio passato nella Stanza Rossa e introduce Yelena Belova e Red Guardian, futuri Thunderbolts.' },
+      { id: 21, section: 'infinity', subPhase: 'Fase 3', title: 'Black Panther', year: 2018, releaseSort: 2018.02, type: 'M', duration: 134, universe: 'Terra-616', timelineLabel: '2016', timelineSort: 2016.5, isDoomsdayKey: false, desc: 'T\'Challa torna in Wakanda per salire al trono ma deve affrontare la sfida di Erik Killmonger.' },
+      { id: 22, section: 'infinity', subPhase: 'Fase 3', title: 'Spider-Man: Homecoming', year: 2017, releaseSort: 2017.07, type: 'M', duration: 133, universe: 'Terra-616', timelineLabel: '2016', timelineSort: 2016.7, isDoomsdayKey: false, desc: 'Il giovane Peter Parker cerca di dimostrare il proprio valore a Tony Stark fermando l\'Avvoltoio.' },
+      { id: 23, section: 'infinity', subPhase: 'Fase 3', title: 'Doctor Strange', year: 2016, releaseSort: 2016.10, type: 'M', duration: 115, universe: 'Terra-616', timelineLabel: '2016-2017', timelineSort: 2017.1, isDoomsdayKey: false, desc: 'Il neurochirurgo Stephen Strange scopre le Arti Mistiche a Kamar-Taj e diventa il custode della Gemma del Tempo.' },
+      { id: 24, section: 'infinity', subPhase: 'Fase 3', title: 'Guardiani della Galassia Vol. 2', year: 2017, releaseSort: 2017.05, type: 'M', duration: 136, universe: 'Terra-616', timelineLabel: '2014', timelineSort: 2014.7, isDoomsdayKey: false, desc: 'Peter Quill scopre la verità sul padre Celestiale Ego mentre la squadra consolida il proprio legame familiare.' },
+      { id: 25, section: 'infinity', subPhase: 'Fase 3', title: 'Thor: Ragnarok', year: 2017, releaseSort: 2017.10, type: 'M', duration: 130, universe: 'Terra-616', timelineLabel: '2017', timelineSort: 2017.8, isDoomsdayKey: false, desc: 'Imprigionato su Sakaar con Hulk, Thor deve tornare ad Asgard per fermare la sorella Hela e la distruzione del regno.' },
+      { id: 26, section: 'infinity', subPhase: 'Fase 3', title: 'Ant-Man and the Wasp', year: 2018, releaseSort: 2018.07, type: 'M', duration: 118, universe: 'Terra-616', timelineLabel: '2018', timelineSort: 2018.3, isDoomsdayKey: false, desc: 'Scott e Hope salvano Janet van Dyne dal Regno Quantico proprio mentre scatta lo Schiocco di Thanos.' },
+      { id: 27, section: 'infinity', subPhase: 'Fase 3', title: 'Avengers: Infinity War', year: 2018, releaseSort: 2018.04, type: 'M', duration: 149, universe: 'Terra-616', timelineLabel: '2018', timelineSort: 2018.4, isDoomsdayKey: true, desc: 'Thanos riunisce tutte e sei le Gemme dell\'Infinito e cancella metà della vita nell\'universo.' },
+      { id: 28, section: 'infinity', subPhase: 'Fase 3', title: 'Captain Marvel', year: 2019, releaseSort: 2019.03, type: 'M', duration: 123, universe: 'Terra-616', timelineLabel: '1995', timelineSort: 1995.0, isDoomsdayKey: false, desc: 'Negli anni \'90 Carol Danvers scopre i suoi poteri cosmici, incontra un giovane Nick Fury e salva gli Skrull.' },
+      { id: 29, section: 'infinity', subPhase: 'Fase 3', title: 'Avengers: Endgame', year: 2019, releaseSort: 2019.04, type: 'M', duration: 181, universe: 'Terra-616', timelineLabel: '2023', timelineSort: 2023.8, isDoomsdayKey: true, desc: 'Cinque anni dopo il Blip, gli Avengers viaggiano nel tempo per ribaltare lo Schiocco nella battaglia finale contro Thanos.' },
+      { id: 30, section: 'infinity', subPhase: 'Fase 3', title: 'Spider-Man: Far From Home', year: 2019, releaseSort: 2019.07, type: 'M', duration: 129, universe: 'Terra-616', timelineLabel: 'Estate 2024', timelineSort: 2024.5, isDoomsdayKey: false, desc: 'In gita in Europa, Peter affronta Mysterio che nel finale rivela al mondo l\'identità segreta di Spider-Man.' },
+      { id: 31, section: 'infinity', subPhase: 'Fase 3', title: 'The Daily Bugle (Web Series)', year: 2019, releaseSort: 2019.10, type: 'SP', duration: 25, episodes: 'Web-series', universe: 'Terra-616', timelineLabel: '2024', timelineSort: 2024.55, isDoomsdayKey: false, desc: 'I notiziari virali di J. Jonah Jameson che alimentano la campagna diffamatoria contro Spider-Man.' },
+
+      // ==================== SEZIONE 2: MULTIVERSE SAGA ====================
+      // Fase 4
+      { id: 32, section: 'multiverse', subPhase: 'Fase 4', title: 'WandaVision', year: 2021, releaseSort: 2021.01, type: 'S', duration: 350, episodes: '9 ep', universe: 'Terra-616', timelineLabel: 'Nov 2023', timelineSort: 2023.9, isDoomsdayKey: true, desc: 'Distrutta dal lutto, Wanda trasforma Westview in una sitcom e risveglia il suo potere di Scarlet Witch.' },
+      { id: 33, section: 'multiverse', subPhase: 'Fase 4', title: 'The Falcon and the Winter Soldier', year: 2021, releaseSort: 2021.03, type: 'S', duration: 320, episodes: '6 ep', universe: 'Terra-616', timelineLabel: 'Apr 2024', timelineSort: 2024.25, isDoomsdayKey: true, desc: 'Sam Wilson raccoglie lo scudo di Captain America mentre Bucky guarisce dal passato; debutta U.S. Agent.' },
+      { id: 34, section: 'multiverse', subPhase: 'Fase 4', title: 'Loki - Stagione 1', year: 2021, releaseSort: 2021.06, type: 'S', duration: 290, episodes: '6 ep', universe: 'Multiverso / TVA', timelineLabel: 'Fuori dal tempo', timelineSort: 2023.85, isDoomsdayKey: true, desc: 'Una variante di Loki catturata dalla TVA scopre Colui Che Rimane e assiste alla nascita del Multiverso.' },
+      { id: 35, section: 'multiverse', subPhase: 'Fase 4', title: 'What If...? - Stagione 1', year: 2021, releaseSort: 2021.08, type: 'A', duration: 300, episodes: '9 ep', universe: 'Multiverso', timelineLabel: 'Realtà alternative', timelineSort: 2024.01, isDoomsdayKey: false, desc: 'L\'Osservatore esplora realtà alternative dell\'MCU fino allo scontro con Infinity Ultron.' },
+      { id: 36, section: 'multiverse', subPhase: 'Fase 4', title: 'Shang-Chi e la leggenda dei Dieci Anelli', year: 2021, releaseSort: 2021.09, type: 'M', duration: 132, universe: 'Terra-616', timelineLabel: 'Apr 2024', timelineSort: 2024.3, isDoomsdayKey: true, desc: 'Shang-Chi affronta il padre Wenwu e eredita i misteriosi Dieci Anelli, che inviano un segnale cosmico sconosciuto.' },
+      { id: 37, section: 'multiverse', subPhase: 'Fase 4', title: 'Eternals', year: 2021, releaseSort: 2021.11, type: 'M', duration: 156, universe: 'Terra-616', timelineLabel: 'Autunno 2024', timelineSort: 2024.75, isDoomsdayKey: false, desc: 'Esseri immortali fermano l\'Emersione del Celestiale Tiamut, lasciando un\'isola di pietra (e Adamantio) nell\'oceano.' },
+      { id: 38, section: 'multiverse', subPhase: 'Fase 4', title: 'Hawkeye', year: 2021, releaseSort: 2021.115, type: 'S', duration: 295, episodes: '6 ep', universe: 'Terra-616', timelineLabel: 'Dic 2024', timelineSort: 2024.95, isDoomsdayKey: false, desc: 'A Natale Clint Barton passa il testimone a Kate Bishop e riporta ufficialmente in scena Kingpin.' },
+      { id: 39, section: 'multiverse', subPhase: 'Fase 4', title: 'Spider-Man: No Way Home', year: 2021, releaseSort: 2021.12, type: 'M', duration: 148, universe: 'Terra-616', timelineLabel: 'Nov-Dic 2024', timelineSort: 2024.9, isDoomsdayKey: true, desc: 'Un incantesimo di Strange apre il Multiverso portando i tre Spider-Man insieme; il mondo dimentica chi è Peter Parker.' },
+      { id: 40, section: 'multiverse', subPhase: 'Fase 4', title: 'Moon Knight', year: 2022, releaseSort: 2022.03, type: 'S', duration: 290, episodes: '6 ep', universe: 'Terra-616', timelineLabel: 'Primavera 2025', timelineSort: 2025.25, isDoomsdayKey: false, desc: 'Marc Spector e Steven Grant condividono un corpo come avatar del dio egizio della luna Khonshu.' },
+      { id: 41, section: 'multiverse', subPhase: 'Fase 4', title: 'Doctor Strange nel Multiverso della Follia', year: 2022, releaseSort: 2022.05, type: 'M', duration: 126, universe: 'Terra-616 / 838', timelineLabel: 'Nov 2024', timelineSort: 2024.85, isDoomsdayKey: true, desc: 'Strange protegge America Chavez da Scarlet Witch e introduce il concetto letale delle Incursioni tra universi.' },
+      { id: 42, section: 'multiverse', subPhase: 'Fase 4', title: 'Ms. Marvel', year: 2022, releaseSort: 2022.06, type: 'S', duration: 275, episodes: '6 ep', universe: 'Terra-616', timelineLabel: 'Autunno 2025', timelineSort: 2025.75, isDoomsdayKey: true, desc: 'Kamala Khan ottiene poteri cosmici dal bracciale di famiglia e viene rivelata come la prima mutante di Terra-616.' },
+      { id: 43, section: 'multiverse', subPhase: 'Fase 4', title: 'Thor: Love and Thunder', year: 2022, releaseSort: 2022.07, type: 'M', duration: 119, universe: 'Terra-616', timelineLabel: '2025', timelineSort: 2025.6, isDoomsdayKey: true, desc: 'Thor affronta Gorr il Macellatore di Dei insieme a Jane Foster (Mighty Thor) e adotta la piccola Love.' },
+      { id: 44, section: 'multiverse', subPhase: 'Fase 4', title: 'I Am Groot - Stagione 1', year: 2022, releaseSort: 2022.08, type: 'A', duration: 20, episodes: '5 corti', universe: 'Terra-616', timelineLabel: '2014', timelineSort: 2014.75, isDoomsdayKey: false, desc: 'Cinque brevi avventure comiche di Baby Groot ambientate tra i primi due film dei Guardiani.' },
+      { id: 45, section: 'multiverse', subPhase: 'Fase 4', title: 'She-Hulk: Attorney at Law', year: 2022, releaseSort: 2022.085, type: 'S', duration: 290, episodes: '9 ep', universe: 'Terra-616', timelineLabel: '2025', timelineSort: 2025.5, isDoomsdayKey: false, desc: 'Jennifer Walters diventa She-Hulk, difende superumani in tribunale e incrocia Bruce Banner e Daredevil.' },
+      { id: 46, section: 'multiverse', subPhase: 'Fase 4', title: 'Licantropus (Werewolf by Night)', year: 2022, releaseSort: 2022.10, type: 'SP', duration: 53, universe: 'Terra-616', timelineLabel: '2025', timelineSort: 2025.8, isDoomsdayKey: false, desc: 'Speciale horror in bianco e nero che introduce il lato sovrannaturale dell\'MCU con Jack Russell e Man-Thing.' },
+      { id: 47, section: 'multiverse', subPhase: 'Fase 4', title: 'Black Panther: Wakanda Forever', year: 2022, releaseSort: 2022.11, type: 'M', duration: 161, universe: 'Terra-616', timelineLabel: 'Maggio 2025', timelineSort: 2025.4, isDoomsdayKey: true, desc: 'Dopo la morte di T\'Challa, Shuri diventa la nuova Black Panther per difendere il Wakanda dal mutante Namor.' },
+      { id: 48, section: 'multiverse', subPhase: 'Fase 4', title: 'Guardiani della Galassia Holiday Special', year: 2022, releaseSort: 2022.115, type: 'SP', duration: 42, universe: 'Terra-616', timelineLabel: 'Dic 2025', timelineSort: 2025.95, isDoomsdayKey: false, desc: 'Mantis e Drax rapiscono Kevin Bacon per regalare a Peter Quill un Natale indimenticabile su Ovunque.' },
+
+      // Fase 5
+      { id: 49, section: 'multiverse', subPhase: 'Fase 5', title: 'Ant-Man and the Wasp: Quantumania', year: 2023, releaseSort: 2023.02, type: 'M', duration: 124, universe: 'Terra-616 / Regno Quantico', timelineLabel: 'Luglio 2026', timelineSort: 2026.5, isDoomsdayKey: false, desc: 'La famiglia Ant-Man esplora il Regno Quantico e affronta Kang il Conquistatore.' },
+      { id: 50, section: 'multiverse', subPhase: 'Fase 5', title: 'Guardiani della Galassia Vol. 3', year: 2023, releaseSort: 2023.05, type: 'M', duration: 150, universe: 'Terra-616', timelineLabel: '2026', timelineSort: 2026.3, isDoomsdayKey: false, desc: 'Il capitolo conclusivo della trilogia di James Gunn, incentrato sulle origini di Rocket e sull\'Alto Evoluzionario.' },
+      { id: 51, section: 'multiverse', subPhase: 'Fase 5', title: 'Secret Invasion', year: 2023, releaseSort: 2023.06, type: 'S', duration: 270, episodes: '6 ep', universe: 'Terra-616', timelineLabel: 'Nov 2026', timelineSort: 2026.85, isDoomsdayKey: false, desc: 'Nick Fury torna sulla Terra per fermare una fazione ribelle di Skrull infiltrati nei governi mondiali.' },
+      { id: 52, section: 'multiverse', subPhase: 'Fase 5', title: 'I Am Groot - Stagione 2', year: 2023, releaseSort: 2023.09, type: 'A', duration: 20, episodes: '5 corti', universe: 'Terra-616', timelineLabel: '2014', timelineSort: 2014.76, isDoomsdayKey: false, desc: 'Altri cinque corti animati con Baby Groot alle prese con nuove creature e disastri spaziali.' },
+      { id: 53, section: 'multiverse', subPhase: 'Fase 5', title: 'Loki - Stagione 2', year: 2023, releaseSort: 2023.10, type: 'S', duration: 295, episodes: '6 ep', universe: 'Multiverso / TVA', timelineLabel: 'Fuori dal tempo', timelineSort: 2023.86, isDoomsdayKey: true, desc: 'Loki salva il Multiverso diventando il Dio delle Storie che tiene in vita l\'albero delle linee temporali.' },
+      { id: 54, section: 'multiverse', subPhase: 'Fase 5', title: 'The Marvels', year: 2023, releaseSort: 2023.11, type: 'M', duration: 105, universe: 'Terra-616 / Multiverso', timelineLabel: '2026', timelineSort: 2026.7, isDoomsdayKey: true, desc: 'Carol, Monica e Kamala uniscono le forze; nel finale Monica finisce in un universo alternativo con gli X-Men (Bestia).' },
+      { id: 55, section: 'multiverse', subPhase: 'Fase 5', title: 'What If...? - Stagione 2', year: 2023, releaseSort: 2023.12, type: 'A', duration: 290, episodes: '9 ep', universe: 'Multiverso', timelineLabel: 'Realtà alternative', timelineSort: 2024.02, isDoomsdayKey: false, desc: 'Nuove storie del Multiverso con Captain Carter, Kahhori e il destino di Strange Supreme.' },
+      { id: 56, section: 'multiverse', subPhase: 'Fase 5', title: 'Echo', year: 2024, releaseSort: 2024.01, type: 'S', duration: 210, episodes: '5 ep', universe: 'Terra-616', timelineLabel: 'Maggio 2025', timelineSort: 2025.35, isDoomsdayKey: false, desc: 'Maya Lopez torna alle sue radici in Oklahoma per chiudere i conti con l\'impero criminale di Kingpin.' },
+      { id: 57, section: 'multiverse', subPhase: 'Fase 5', title: 'Deadpool & Wolverine', year: 2024, releaseSort: 2024.07, type: 'M', duration: 128, universe: 'Terra-10005 / Vuoto', timelineLabel: '2024 (Fox) / TVA', timelineSort: 2024.6, isDoomsdayKey: true, desc: 'Wade Wilson recluta una variante di Wolverine per salvare Terra-10005, introducendo il concetto di Essere Ancora.' },
+      { id: 58, section: 'multiverse', subPhase: 'Fase 5', title: 'Agatha All Along', year: 2024, releaseSort: 2024.09, type: 'S', duration: 360, episodes: '9 ep', universe: 'Terra-616', timelineLabel: 'Autunno 2026', timelineSort: 2026.8, isDoomsdayKey: false, desc: 'Agatha Harkness forma una congrega per percorrere la Strada delle Streghe insieme a Billy Maximoff.' },
+      { id: 59, section: 'multiverse', subPhase: 'Fase 5', title: 'What If...? - Stagione 3', year: 2024, releaseSort: 2024.12, type: 'A', duration: 250, episodes: '8 ep', universe: 'Multiverso', timelineLabel: 'Realtà alternative', timelineSort: 2024.03, isDoomsdayKey: false, desc: 'Stagione conclusiva della serie animata che porta a compimento l\'arco dell\'Osservatore.' },
+      { id: 60, section: 'multiverse', subPhase: 'Fase 5', title: 'Your Friendly Neighborhood Spider-Man - Stagione 1', year: 2025, releaseSort: 2025.01, type: 'A', duration: 300, episodes: '10 ep', universe: 'Multiverso', timelineLabel: 'Realtà alternativa', timelineSort: 2025.01, isDoomsdayKey: false, desc: 'Serie animata in una linea temporale alternativa in cui Norman Osborn diventa il mentore di Peter Parker.' },
+      { id: 61, section: 'multiverse', subPhase: 'Fase 5', title: 'Captain America: Brave New World', year: 2025, releaseSort: 2025.02, type: 'M', duration: 118, universe: 'Terra-616', timelineLabel: '2027', timelineSort: 2027.1, isDoomsdayKey: true, desc: 'Sam Wilson affronta una crisi geopolitica globale attorno all\'Adamantio e al Presidente Thaddeus Ross (Red Hulk).' },
+      { id: 62, section: 'multiverse', subPhase: 'Fase 5', title: 'Daredevil: Born Again - Stagione 1', year: 2025, releaseSort: 2025.03, type: 'S', duration: 450, episodes: '9 ep', universe: 'Terra-616', timelineLabel: '2026-2027', timelineSort: 2027.0, isDoomsdayKey: false, desc: 'Matt Murdock torna a difendere Hell\'s Kitchen mentre Wilson Fisk scala il potere politico di New York.' },
+      { id: 63, section: 'multiverse', subPhase: 'Fase 5', title: 'Thunderbolts*', year: 2025, releaseSort: 2025.05, type: 'M', duration: 126, universe: 'Terra-616', timelineLabel: '2027', timelineSort: 2027.3, isDoomsdayKey: true, desc: 'Yelena, Bucky, Red Guardian, Ghost e U.S. Agent vengono riuniti da Valentina e diventano i Nuovi Avengers affrontando Sentry.' },
+      { id: 64, section: 'multiverse', subPhase: 'Fase 5', title: 'Ironheart', year: 2025, releaseSort: 2025.06, type: 'S', duration: 280, episodes: '6 ep', universe: 'Terra-616', timelineLabel: '2025-2026', timelineSort: 2026.1, isDoomsdayKey: false, desc: 'Riri Williams torna a Chicago e si scontra con The Hood in un conflitto tra tecnologia d\'avanguardia e magia oscura.' },
+
+      // Fase 6
+      { id: 65, section: 'multiverse', subPhase: 'Fase 6 & Road to Secret Wars', title: 'The Fantastic Four: First Steps', year: 2025, releaseSort: 2025.07, type: 'M', duration: 115, universe: 'Terra-828', timelineLabel: 'Anni \'60 retro-futuristici', timelineSort: 2027.5, isDoomsdayKey: true, desc: 'Su Terra-828, la Prima Famiglia Marvel affronta Galactus e Silver Surfer, aprendo la porta al Dottor Destino.' },
+      { id: 66, section: 'multiverse', subPhase: 'Fase 6 & Road to Secret Wars', title: 'Eyes of Wakanda', year: 2025, releaseSort: 2025.08, type: 'A', duration: 120, episodes: '4 ep', universe: 'Terra-616', timelineLabel: '1260 a.C. - 1896', timelineSort: 1800.0, isDoomsdayKey: false, desc: 'Serie antologica animata sui guerrieri wakandiani che recuperano manufatti di Vibranio attraverso la storia.' },
+      { id: 67, section: 'multiverse', subPhase: 'Fase 6 & Road to Secret Wars', title: 'Marvel Zombies - Stagione 1', year: 2025, releaseSort: 2025.10, type: 'A', duration: 140, episodes: '4 ep', universe: 'Multiverso', timelineLabel: 'Realtà alternativa', timelineSort: 2025.02, isDoomsdayKey: false, desc: 'Una nuova generazione di eroi lotta per sopravvivere in un universo infestato da Avengers zombificati.' },
+      { id: 68, section: 'multiverse', subPhase: 'Fase 6 & Road to Secret Wars', title: 'Wonder Man', year: 2026, releaseSort: 2026.01, type: 'S', duration: 320, episodes: '8 ep', universe: 'Terra-616', timelineLabel: '2026-2027', timelineSort: 2027.2, isDoomsdayKey: false, desc: 'Satira hollywoodiana incentrata sull\'attore e supereroe Simon Williams, affiancato dal ritorno di Trevor Slattery.' },
+      { id: 69, section: 'multiverse', subPhase: 'Fase 6 & Road to Secret Wars', title: 'Daredevil: Born Again - Stagione 2', year: 2026, releaseSort: 2026.03, type: 'S', duration: 400, episodes: '8 ep', universe: 'Terra-616', timelineLabel: '2027', timelineSort: 2027.4, isDoomsdayKey: false, desc: 'Lo scontro urbano tra Daredevil e il sindaco Fisk raggiunge il culmine per le strade di New York.' },
+      { id: 70, section: 'multiverse', subPhase: 'Fase 6 & Road to Secret Wars', title: 'The Punisher: One Last Kill', year: 2026, releaseSort: 2026.05, type: 'SP', duration: 55, universe: 'Terra-616', timelineLabel: '2027', timelineSort: 2027.45, isDoomsdayKey: false, desc: 'Speciale crudo dedicato a Frank Castle nell\'universo urbano di Daredevil: Born Again.' },
+      { id: 71, section: 'multiverse', subPhase: 'Fase 6 & Road to Secret Wars', title: 'Spider-Man: Brand New Day', year: 2026, releaseSort: 2026.07, type: 'M', duration: 140, universe: 'Terra-616', timelineLabel: '2028', timelineSort: 2028.4, isDoomsdayKey: true, desc: 'Un nuovo capitolo urbano per Peter Parker; la riedizione di dicembre contiene la scena ponte con Strange, Wong e Doom.' },
+      { id: 72, section: 'multiverse', subPhase: 'Fase 6 & Road to Secret Wars', title: 'VisionQuest', year: 2026, releaseSort: 2026.10, type: 'S', duration: 380, episodes: '8 ep', universe: 'Terra-616', timelineLabel: '2025-2028', timelineSort: 2028.6, isDoomsdayKey: true, desc: 'Visione Bianco cerca di ricostruire la propria umanità; il finale chiude la trilogia di WandaVision agganciandosi a Doomsday.' },
+      { id: 73, section: 'multiverse', subPhase: 'Fase 6 & Road to Secret Wars', title: 'Avengers: Doomsday', year: 2026, releaseSort: 2026.12, type: 'M', duration: 165, universe: 'Multiverso', timelineLabel: '2028-2029', timelineSort: 2028.9, isDoomsdayKey: true, desc: 'Il grande evento crossover: Avengers, Nuovi Avengers, Fantastici 4 e X-Men affrontano la minaccia del Dottor Destino.' },
+      { id: 74, section: 'multiverse', subPhase: 'Fase 6 & Road to Secret Wars', title: 'Your Friendly Neighborhood Spider-Man - Stagione 2', year: 2027, releaseSort: 2027.01, type: 'A', duration: 300, universe: 'Multiverso', timelineLabel: 'In arrivo', timelineSort: 2029.1, isDoomsdayKey: false, desc: 'Seconda stagione delle avventure animate alternative del giovane Peter Parker.' },
+      { id: 75, section: 'multiverse', subPhase: 'Fase 6 & Road to Secret Wars', title: 'Daredevil: Born Again - Stagione 3', year: 2027, releaseSort: 2027.03, type: 'S', duration: 400, episodes: '8 ep', universe: 'Terra-616', timelineLabel: 'In arrivo (2028)', timelineSort: 2028.5, isDoomsdayKey: false, desc: 'Terzo capitolo della saga di Matt Murdock su Terra-616.' },
+      { id: 76, section: 'multiverse', subPhase: 'Fase 6 & Road to Secret Wars', title: 'Marvel Zombies: The Winter Soldier', year: 2027, releaseSort: 2027.10, type: 'SP', duration: 60, universe: 'Multiverso', timelineLabel: 'In arrivo', timelineSort: 2029.2, isDoomsdayKey: false, desc: 'Speciale animato ambientato nell\'universo di Marvel Zombies.' },
+      { id: 77, section: 'multiverse', subPhase: 'Fase 6 & Road to Secret Wars', title: 'Avengers: Secret Wars', year: 2027, releaseSort: 2027.12, type: 'M', duration: 180, universe: 'Multiverso', timelineLabel: 'In arrivo', timelineSort: 2029.9, isDoomsdayKey: true, desc: 'Il gran finale della Multiverse Saga: la battaglia definitiva per il destino di tutte le realtà.' },
+
+      // ==================== SEZIONE 3: FOX X-MEN UNIVERSE ====================
+      { id: 78, section: 'fox', title: 'X-Men', year: 2000, releaseSort: 2000.07, type: 'M', duration: 104, universe: 'Terra-10005', timelineLabel: '2000 (Fox)', timelineSort: 3000.1, isDoomsdayKey: true, desc: 'Il film che ha lanciato i cinecomic moderni: Wolverine e Rogue entrano nella scuola di Xavier contro Magneto.' },
+      { id: 79, section: 'fox', title: 'X-Men 2 (X2)', year: 2003, releaseSort: 2003.05, type: 'M', duration: 134, universe: 'Terra-10005', timelineLabel: '2003 (Fox)', timelineSort: 3000.2, isDoomsdayKey: true, desc: 'X-Men e Magneto si alleano temporaneamente contro William Stryker; debutta Nightcrawler.' },
+      { id: 80, section: 'fox', title: 'X-Men: Conflitto finale', year: 2006, releaseSort: 2006.05, type: 'M', duration: 104, universe: 'Terra-10005', timelineLabel: '2006 (Fox)', timelineSort: 3000.3, isDoomsdayKey: false, desc: 'La cura per i mutanti e il ritorno di Jean Grey come Fenice Nera; debutta Bestia (Kelsey Grammer).' },
+      { id: 81, section: 'fox', title: 'X-Men le origini - Wolverine', year: 2009, releaseSort: 2009.05, type: 'M', duration: 107, universe: 'Terra-10005', timelineLabel: '1845-1979 (Fox)', timelineSort: 3000.05, isDoomsdayKey: false, desc: 'Le origini di Logan, il programma Arma X e il legame con il fratello Sabretooth.' },
+      { id: 82, section: 'fox', title: 'X-Men: L\'inizio (First Class)', year: 2011, releaseSort: 2011.06, type: 'M', duration: 131, universe: 'Terra-10005', timelineLabel: '1962 (Fox)', timelineSort: 3000.01, isDoomsdayKey: false, desc: 'Durante la crisi dei missili di Cuba, i giovani Charles Xavier ed Erik Lehnsherr fondano gli X-Men.' },
+      { id: 83, section: 'fox', title: 'Wolverine - L\'immortale', year: 2013, releaseSort: 2013.07, type: 'M', duration: 126, universe: 'Terra-10005', timelineLabel: '2013 (Fox)', timelineSort: 3000.4, isDoomsdayKey: false, desc: 'Logan viaggia in Giappone dove rischia di perdere il suo fattore rigenerante.' },
+      { id: 84, section: 'fox', title: 'X-Men: Giorni di un futuro passato', year: 2014, releaseSort: 2014.05, type: 'M', duration: 132, universe: 'Terra-10005', timelineLabel: '1973 / 2023 (Fox)', timelineSort: 3000.5, isDoomsdayKey: true, desc: 'Wolverine torna nel 1973 per fermare le Sentinelle, resettando l\'intera linea temporale Fox e salvando gli X-Men.' },
+      { id: 85, section: 'fox', title: 'Deadpool', year: 2016, releaseSort: 2016.02, type: 'M', duration: 108, universe: 'Terra-10005', timelineLabel: '2016 (Fox)', timelineSort: 3000.7, isDoomsdayKey: false, desc: 'Le origini irriverenti e sboccate del mercenario chiacchierone Wade Wilson.' },
+      { id: 86, section: 'fox', title: 'X-Men: Apocalisse', year: 2016, releaseSort: 2016.055, type: 'M', duration: 144, universe: 'Terra-10005', timelineLabel: '1983 (Fox)', timelineSort: 3000.55, isDoomsdayKey: false, desc: 'Il primo mutante della storia, En Sabah Nur, si risveglia negli anni \'80 minacciando il pianeta.' },
+      { id: 87, section: 'fox', title: 'Logan - The Wolverine', year: 2017, releaseSort: 2017.03, type: 'M', duration: 137, universe: 'Terra-10005', timelineLabel: '2029 (Fox)', timelineSort: 3000.9, isDoomsdayKey: true, desc: 'Nel 2029 un Wolverine anziano e avvelenato si sacrifica per salvare Laura (X-23); la sua morte innesca Deadpool & Wolverine.' },
+      { id: 88, section: 'fox', title: 'Deadpool 2', year: 2018, releaseSort: 2018.05, type: 'M', duration: 119, universe: 'Terra-10005', timelineLabel: '2018 (Fox)', timelineSort: 3000.8, isDoomsdayKey: false, desc: 'Wade forma la X-Force contro Cable e nel finale usa il dispositivo temporale creando i guai con la TVA.' },
+      { id: 89, section: 'fox', title: 'X-Men: Dark Phoenix', year: 2019, releaseSort: 2019.06, type: 'M', duration: 114, universe: 'Terra-10005', timelineLabel: '1992 (Fox)', timelineSort: 3000.6, isDoomsdayKey: false, desc: 'Una forza cosmica corrompe Jean Grey mettendo alla prova l\'unità degli X-Men.' },
+      { id: 90, section: 'fox', title: 'The New Mutants', year: 2020, releaseSort: 2020.08, type: 'M', duration: 94, universe: 'Terra-10005', timelineLabel: '2020 (Fox)', timelineSort: 3000.85, isDoomsdayKey: false, desc: 'Cinque giovani mutanti rinchiusi in una struttura segreta affrontano le proprie paure in chiave horror.' },
+      { id: 91, section: 'fox', title: 'Legion - Stagioni 1-3', year: 2017, releaseSort: 2017.02, type: 'S', duration: 1350, episodes: '27 ep', universe: 'Fox TV', timelineLabel: 'Universo Fox TV', timelineSort: 3001.0, isDoomsdayKey: false, desc: 'Serie psichedelica acclamata dalla critica su David Haller, potentissimo mutante figlio di Charles Xavier.' },
+      { id: 92, section: 'fox', title: 'The Gifted - Stagioni 1-2', year: 2017, releaseSort: 2017.105, type: 'S', duration: 1250, episodes: '29 ep', universe: 'Fox TV', timelineLabel: 'Universo Fox TV', timelineSort: 3001.1, isDoomsdayKey: false, desc: 'Una famiglia in fuga si unisce alla resistenza mutante in un mondo in cui gli X-Men sono scomparsi.' },
+
+      // ==================== SEZIONE 4: SONY & SPIDER-VERSE ====================
+      { id: 93, section: 'sony', title: 'Spider-Man', year: 2002, releaseSort: 2002.05, type: 'M', duration: 121, universe: 'Terra-96283 (Raimi)', timelineLabel: '2002 (Raimi)', timelineSort: 4000.1, isDoomsdayKey: false, desc: 'Il primo capitolo di Sam Raimi con Tobey Maguire contro il Goblin di Willem Dafoe.' },
+      { id: 94, section: 'sony', title: 'Spider-Man 2', year: 2004, releaseSort: 2004.06, type: 'M', duration: 127, universe: 'Terra-96283 (Raimi)', timelineLabel: '2004 (Raimi)', timelineSort: 4000.2, isDoomsdayKey: false, desc: 'Peter affronta una crisi d\'identità e il geniale ma tragico Doctor Octopus.' },
+      { id: 95, section: 'sony', title: 'Spider-Man 3', year: 2007, releaseSort: 2007.05, type: 'M', duration: 139, universe: 'Terra-96283 (Raimi)', timelineLabel: '2007 (Raimi)', timelineSort: 4000.3, isDoomsdayKey: false, desc: 'Il simbionte nero corrompe Peter mentre affronta l\'Uomo Sabbia, Harry Osborn e Venom.' },
+      { id: 96, section: 'sony', title: 'The Amazing Spider-Man', year: 2012, releaseSort: 2012.07, type: 'M', duration: 136, universe: 'Terra-120703 (Webb)', timelineLabel: '2012 (Webb)', timelineSort: 4001.1, isDoomsdayKey: false, desc: 'Il reboot con Andrew Garfield e Gwen Stacy contro Lizard.' },
+      { id: 97, section: 'sony', title: 'The Amazing Spider-Man 2', year: 2014, releaseSort: 2014.045, type: 'M', duration: 142, universe: 'Terra-120703 (Webb)', timelineLabel: '2014 (Webb)', timelineSort: 4001.2, isDoomsdayKey: false, desc: 'Peter affronta Electro e il Goblin in un capitolo dal finale straziante.' },
+      { id: 98, section: 'sony', title: 'Venom', year: 2018, releaseSort: 2018.10, type: 'M', duration: 112, universe: 'Terra-688 (SSU)', timelineLabel: '2018 (SSU)', timelineSort: 4002.1, isDoomsdayKey: false, desc: 'Il giornalista Eddie Brock si fonde con il simbionte alieno Venom a San Francisco.' },
+      { id: 99, section: 'sony', title: 'Spider-Man: Un nuovo universo (Into the Spider-Verse)', year: 2018, releaseSort: 2018.12, type: 'A', duration: 117, universe: 'Spider-Verse', timelineLabel: 'Spider-Verse', timelineSort: 4003.1, isDoomsdayKey: false, desc: 'Capolavoro premio Oscar: Miles Morales diventa Spider-Man affiancato da eroi ragno di altri universi.' },
+      { id: 100, section: 'sony', title: 'Venom: La furia di Carnage', year: 2021, releaseSort: 2021.10, type: 'M', duration: 97, universe: 'Terra-688 (SSU)', timelineLabel: '2021 (SSU)', timelineSort: 4002.2, isDoomsdayKey: false, desc: 'Eddie e Venom affrontano il serial killer Cletus Kasady fuso con Carnage; post-credit collegata a No Way Home.' },
+      { id: 101, section: 'sony', title: 'Morbius', year: 2022, releaseSort: 2022.04, type: 'M', duration: 104, universe: 'Terra-688 (SSU)', timelineLabel: '2022 (SSU)', timelineSort: 4002.3, isDoomsdayKey: false, desc: 'Il biochimico Michael Morbius si trasforma in un vampiro vivente cercando una cura per la sua malattia.' },
+      { id: 102, section: 'sony', title: 'Spider-Man: Across the Spider-Verse', year: 2023, releaseSort: 2023.06, type: 'A', duration: 140, universe: 'Spider-Verse', timelineLabel: 'Spider-Verse', timelineSort: 4003.2, isDoomsdayKey: false, desc: 'Miles Morales sfida la Spider-Society di Miguel O\'Hara per riscrivere il proprio destino.' },
+      { id: 103, section: 'sony', title: 'Madame Web', year: 2024, releaseSort: 2024.02, type: 'M', duration: 116, universe: 'Sony Legacy', timelineLabel: '2003 (Sony)', timelineSort: 4002.0, isDoomsdayKey: false, desc: 'Cassandra Webb scopre poteri di chiaroveggenza e protegge tre ragazze destinate a diventare eroine.' },
+      { id: 104, section: 'sony', title: 'Venom: The Last Dance', year: 2024, releaseSort: 2024.10, type: 'M', duration: 109, universe: 'Terra-688 (SSU)', timelineLabel: '2024 (SSU)', timelineSort: 4002.4, isDoomsdayKey: false, desc: 'L\'ultimo viaggio di Eddie e Venom braccati sia dai militari che dai mostri di Knull.' },
+      { id: 105, section: 'sony', title: 'Kraven il Cacciatore', year: 2024, releaseSort: 2024.12, type: 'M', duration: 127, universe: 'Terra-688 (SSU)', timelineLabel: '2024 (SSU)', timelineSort: 4002.5, isDoomsdayKey: false, desc: 'Le origini violente di Sergei Kravinoff, determinato a diventare il più grande cacciatore del mondo.' },
+      { id: 106, section: 'sony', title: 'Spider-Noir', year: 2026, releaseSort: 2026.055, type: 'S', duration: 360, episodes: '8 ep', universe: 'Sony / Noir', timelineLabel: 'Anni \'30 (Noir)', timelineSort: 4004.0, isDoomsdayKey: false, desc: 'Serie live-action con Nicolas Cage nei panni di un investigatore privato e supereroe nella New York degli anni \'30.' },
+      { id: 107, section: 'sony', title: 'Spider-Man: Beyond the Spider-Verse', year: 2027, releaseSort: 2027.06, type: 'A', duration: 140, universe: 'Spider-Verse', timelineLabel: 'In arrivo', timelineSort: 4003.3, isDoomsdayKey: false, desc: 'Il capitolo conclusivo della trilogia animata di Miles Morales.' },
+
+      // ==================== SEZIONE 5: MARVEL TELEVISION LEGACY ====================
+      { id: 108, section: 'tvlegacy', title: 'Agents of S.H.I.E.L.D. - Stagione 1', year: 2013, releaseSort: 2013.095, type: 'S', duration: 946, episodes: '22 ep', universe: 'Marvel TV', timelineLabel: '2013-2014', timelineSort: 2014.1, isDoomsdayKey: false, desc: 'Phil Coulson guida una squadra di agenti speciali sullo sfondo della caduta dello S.H.I.E.L.D.' },
+      { id: 109, section: 'tvlegacy', title: 'Agents of S.H.I.E.L.D. - Stagione 2', year: 2014, releaseSort: 2014.095, type: 'S', duration: 946, episodes: '22 ep', universe: 'Marvel TV', timelineLabel: '2014-2015', timelineSort: 2015.1, isDoomsdayKey: false, desc: 'Ricostruzione dello S.H.I.E.L.D. e scoperta della società segreta degli Inumani.' },
+      { id: 110, section: 'tvlegacy', title: 'Agent Carter - Stagione 1', year: 2015, releaseSort: 2015.01, type: 'S', duration: 336, episodes: '8 ep', universe: 'Marvel TV', timelineLabel: '1946', timelineSort: 1946.2, isDoomsdayKey: false, desc: 'Peggy Carter aiuta Howard Stark a ripulire il proprio nome con l\'aiuto del maggiordomo Edwin Jarvis.' },
+      { id: 111, section: 'tvlegacy', title: 'Daredevil - Stagione 1', year: 2015, releaseSort: 2015.041, type: 'S', duration: 690, episodes: '13 ep', universe: 'Terra-616 (Defenders)', timelineLabel: '2015', timelineSort: 2015.2, isDoomsdayKey: false, desc: 'L\'avvocato cieco Matt Murdock combatte l\'ascesa criminale di Wilson Fisk a Hell\'s Kitchen.' },
+      { id: 112, section: 'tvlegacy', title: 'Agents of S.H.I.E.L.D. - Stagione 3', year: 2015, releaseSort: 2015.095, type: 'S', duration: 946, episodes: '22 ep', universe: 'Marvel TV', timelineLabel: '2015-2016', timelineSort: 2016.1, isDoomsdayKey: false, desc: 'L\'epidemia di Terrigenesi risveglia nuovi Inumani mentre l\'antico Hive minaccia la Terra.' },
+      { id: 113, section: 'tvlegacy', title: 'Jessica Jones - Stagione 1', year: 2015, releaseSort: 2015.11, type: 'S', duration: 675, episodes: '13 ep', universe: 'Terra-616 (Defenders)', timelineLabel: '2015', timelineSort: 2015.3, isDoomsdayKey: false, desc: 'L\'investigatrice privata Jessica Jones affronta il traumatico manipolatore mentale Kilgrave.' },
+      { id: 114, section: 'tvlegacy', title: 'Agent Carter - Stagione 2', year: 2016, releaseSort: 2016.01, type: 'S', duration: 420, episodes: '10 ep', universe: 'Marvel TV', timelineLabel: '1947', timelineSort: 1947.0, isDoomsdayKey: false, desc: 'Peggy si trasferisce a Los Angeles per indagare sulla misteriosa Materia Zero.' },
+      { id: 115, section: 'tvlegacy', title: 'Daredevil - Stagione 2', year: 2016, releaseSort: 2016.03, type: 'S', duration: 700, episodes: '13 ep', universe: 'Terra-616 (Defenders)', timelineLabel: '2015-2016', timelineSort: 2016.05, isDoomsdayKey: false, desc: 'L\'arrivo letale di Frank Castle (The Punisher) e il ritorno di Elektra contro la Mano.' },
+      { id: 116, section: 'tvlegacy', title: 'Agents of S.H.I.E.L.D. - Stagione 4', year: 2016, releaseSort: 2016.095, type: 'S', duration: 946, episodes: '22 ep', universe: 'Marvel TV', timelineLabel: '2016-2017', timelineSort: 2017.2, isDoomsdayKey: false, desc: 'Stagione cult divisa in tre archi: Ghost Rider, gli LMD e la realtà virtuale del Framework.' },
+      { id: 117, section: 'tvlegacy', title: 'Agents of S.H.I.E.L.D.: Slingshot', year: 2016, releaseSort: 2016.12, type: 'SP', duration: 25, episodes: '6 web-ep', universe: 'Marvel TV', timelineLabel: '2016', timelineSort: 2016.9, isDoomsdayKey: false, desc: 'Mini web-serie dedicata a Elena "Yo-Yo" Rodriguez in una missione segreta.' },
+      { id: 118, section: 'tvlegacy', title: 'Luke Cage - Stagione 1', year: 2016, releaseSort: 2016.098, type: 'S', duration: 715, episodes: '13 ep', universe: 'Terra-616 (Defenders)', timelineLabel: '2016', timelineSort: 2016.2, isDoomsdayKey: false, desc: 'L\'uomo dalla pelle indistruttibile difende Harlem dai boss Cottonmouth e Diamondback.' },
+      { id: 119, section: 'tvlegacy', title: 'Iron Fist - Stagione 1', year: 2017, releaseSort: 2017.035, type: 'S', duration: 700, episodes: '13 ep', universe: 'Terra-616 (Defenders)', timelineLabel: '2016', timelineSort: 2016.6, isDoomsdayKey: false, desc: 'Danny Rand torna a New York dopo anni a K\'un-Lun per combattere la Mano con il Pugno d\'Acciaio.' },
+      { id: 120, section: 'tvlegacy', title: 'The Defenders', year: 2017, releaseSort: 2017.08, type: 'S', duration: 400, episodes: '8 ep', universe: 'Terra-616 (Defenders)', timelineLabel: '2016', timelineSort: 2016.8, isDoomsdayKey: false, desc: 'Daredevil, Jessica Jones, Luke Cage e Iron Fist fanno squadra per salvare New York dalla Mano.' },
+      { id: 121, section: 'tvlegacy', title: 'Inhumans', year: 2017, releaseSort: 2017.095, type: 'S', duration: 344, episodes: '8 ep', universe: 'Marvel TV', timelineLabel: '2017', timelineSort: 2017.5, isDoomsdayKey: false, desc: 'La Famiglia Reale degli Inumani fugge dalla Luna alle Hawaii dopo un colpo di stato di Maximus.' },
+      { id: 122, section: 'tvlegacy', title: 'The Punisher - Stagione 1', year: 2017, releaseSort: 2017.115, type: 'S', duration: 690, episodes: '13 ep', universe: 'Terra-616 (Defenders)', timelineLabel: '2016-2017', timelineSort: 2017.05, isDoomsdayKey: false, desc: 'Frank Castle scopre una cospirazione militare legata allo sterminio della sua famiglia.' },
+      { id: 123, section: 'tvlegacy', title: 'Runaways - Stagione 1', year: 2017, releaseSort: 2017.118, type: 'S', duration: 480, episodes: '10 ep', universe: 'Marvel TV', timelineLabel: '2017', timelineSort: 2017.7, isDoomsdayKey: false, desc: 'Sei adolescenti di Los Angeles scoprono che i loro genitori fanno parte di una setta criminale.' },
+      { id: 124, section: 'tvlegacy', title: 'Agents of S.H.I.E.L.D. - Stagione 5', year: 2017, releaseSort: 2017.12, type: 'S', duration: 946, episodes: '22 ep', universe: 'Marvel TV', timelineLabel: '2018 / Futuro', timelineSort: 2018.2, isDoomsdayKey: false, desc: 'La squadra viene catapultata in un futuro post-apocalittico in cui la Terra è stata distrutta.' },
+      { id: 125, section: 'tvlegacy', title: 'Jessica Jones - Stagione 2', year: 2018, releaseSort: 2018.03, type: 'S', duration: 675, episodes: '13 ep', universe: 'Terra-616 (Defenders)', timelineLabel: '2017', timelineSort: 2017.3, isDoomsdayKey: false, desc: 'Jessica indaga sugli esperimenti della IGH che le hanno dato i poteri.' },
+      { id: 126, section: 'tvlegacy', title: 'Cloak & Dagger - Stagione 1', year: 2018, releaseSort: 2018.06, type: 'S', duration: 430, episodes: '10 ep', universe: 'Marvel TV', timelineLabel: '2017', timelineSort: 2017.4, isDoomsdayKey: false, desc: 'Due ragazzi di New Orleans scoprono poteri complementari di luce e oscurità.' },
+      { id: 127, section: 'tvlegacy', title: 'Luke Cage - Stagione 2', year: 2018, releaseSort: 2018.065, type: 'S', duration: 740, episodes: '13 ep', universe: 'Terra-616 (Defenders)', timelineLabel: '2017', timelineSort: 2017.6, isDoomsdayKey: false, desc: 'Luke diventa una celebrità ad Harlem ma deve affrontare il temibile Bushmaster.' },
+      { id: 128, section: 'tvlegacy', title: 'Iron Fist - Stagione 2', year: 2018, releaseSort: 2018.09, type: 'S', duration: 510, episodes: '10 ep', universe: 'Terra-616 (Defenders)', timelineLabel: '2017', timelineSort: 2017.65, isDoomsdayKey: false, desc: 'Danny e Colleen Wing affrontano Davos e Typhoid Mary per il controllo del Pugno d\'Acciaio.' },
+      { id: 129, section: 'tvlegacy', title: 'Daredevil - Stagione 3', year: 2018, releaseSort: 2018.105, type: 'S', duration: 670, episodes: '13 ep', universe: 'Terra-616 (Defenders)', timelineLabel: '2017', timelineSort: 2017.85, isDoomsdayKey: false, desc: 'Stagione capolavoro: un Matt spezzato affronta il ritorno di Kingpin e lo spietato Bullseye.' },
+      { id: 130, section: 'tvlegacy', title: 'Runaways - Stagione 2', year: 2018, releaseSort: 2018.125, type: 'S', duration: 620, episodes: '13 ep', universe: 'Marvel TV', timelineLabel: '2018', timelineSort: 2018.1, isDoomsdayKey: false, desc: 'I ragazzi vivono in fuga mentre affrontano la minaccia aliena di Jonah.' },
+      { id: 131, section: 'tvlegacy', title: 'The Punisher - Stagione 2', year: 2019, releaseSort: 2019.01, type: 'S', duration: 680, episodes: '13 ep', universe: 'Terra-616 (Defenders)', timelineLabel: '2018', timelineSort: 2018.15, isDoomsdayKey: false, desc: 'Frank protegge una giovane fuggitiva mentre Billy Russo torna come Jigsaw.' },
+      { id: 132, section: 'tvlegacy', title: 'Cloak & Dagger - Stagione 2', year: 2019, releaseSort: 2019.045, type: 'S', duration: 430, episodes: '10 ep', universe: 'Marvel TV', timelineLabel: '2017', timelineSort: 2017.9, isDoomsdayKey: false, desc: 'Tandy e Tyrone indagano su una rete di traffico umano a New Orleans.' },
+      { id: 133, section: 'tvlegacy', title: 'Agents of S.H.I.E.L.D. - Stagione 6', year: 2019, releaseSort: 2019.05, type: 'S', duration: 560, episodes: '13 ep', universe: 'Marvel TV', timelineLabel: '2019 (Alt)', timelineSort: 2019.1, isDoomsdayKey: false, desc: 'Un misterioso sosia di Coulson arriva sulla Terra mentre metà squadra cerca Fitz nello spazio.' },
+      { id: 134, section: 'tvlegacy', title: 'Jessica Jones - Stagione 3', year: 2019, releaseSort: 2019.065, type: 'S', duration: 670, episodes: '13 ep', universe: 'Terra-616 (Defenders)', timelineLabel: '2018', timelineSort: 2018.25, isDoomsdayKey: false, desc: 'Capitolo finale di Jessica contro il serial killer Sallinger e la deriva di Trish.' },
+      { id: 135, section: 'tvlegacy', title: 'Runaways - Stagione 3', year: 2019, releaseSort: 2019.12, type: 'S', duration: 480, episodes: '10 ep', universe: 'Marvel TV', timelineLabel: '2018', timelineSort: 2018.28, isDoomsdayKey: false, desc: 'I Runaways affrontano Morgan le Fay e incrociano Cloak & Dagger.' },
+      { id: 136, section: 'tvlegacy', title: 'Agents of S.H.I.E.L.D. - Stagione 7', year: 2020, releaseSort: 2020.05, type: 'S', duration: 560, episodes: '13 ep', universe: 'Marvel TV', timelineLabel: 'Viaggi nel tempo', timelineSort: 2020.1, isDoomsdayKey: false, desc: 'Stagione finale: gli agenti viaggiano attraverso i decenni della storia S.H.I.E.L.D. per fermare i Chronicom.' },
+      { id: 137, section: 'tvlegacy', title: 'Helstrom', year: 2020, releaseSort: 2020.10, type: 'S', duration: 480, episodes: '10 ep', universe: 'Marvel TV', timelineLabel: '2020', timelineSort: 2020.5, isDoomsdayKey: false, desc: 'I fratelli Daimon e Ana Helstrom danno la caccia ai peggiori demoni dell\'umanità.' },
+
+      // ==================== SEZIONE 6: FILM MARVEL LEGACY ====================
+      { id: 138, section: 'filmlegacy', title: 'Howard e il destino del mondo', year: 1986, releaseSort: 1986.08, type: 'M', duration: 110, universe: 'Pre-MCU', timelineLabel: '1986', timelineSort: 5000.1, isDoomsdayKey: false, desc: 'Il primo lungometraggio cinematografico Marvel: un papero alieno finisce sulla Terra.' },
+      { id: 139, section: 'filmlegacy', title: 'Il vendicatore (The Punisher)', year: 1989, releaseSort: 1989.10, type: 'M', duration: 89, universe: 'Pre-MCU', timelineLabel: '1989', timelineSort: 5000.2, isDoomsdayKey: false, desc: 'Dolph Lundgren veste i panni di Frank Castle in un action anni \'80.' },
+      { id: 140, section: 'filmlegacy', title: 'Captain America', year: 1990, releaseSort: 1990.12, type: 'M', duration: 97, universe: 'Pre-MCU', timelineLabel: '1990', timelineSort: 5000.3, isDoomsdayKey: false, desc: 'Storico adattamento pre-MCU di Steve Rogers contro il Teschio Rosso.' },
+      { id: 141, section: 'filmlegacy', title: 'Blade', year: 1998, releaseSort: 1998.08, type: 'M', duration: 120, universe: 'Terra-26320', timelineLabel: '1998', timelineSort: 5001.1, isDoomsdayKey: false, desc: 'Wesley Snipes è il cacciatore di vampiri Diurno; il film che ha aperto la strada al cinema Marvel moderno.' },
+      { id: 142, section: 'filmlegacy', title: 'Blade II', year: 2002, releaseSort: 2002.03, type: 'M', duration: 117, universe: 'Terra-26320', timelineLabel: '2002', timelineSort: 5001.2, isDoomsdayKey: false, desc: 'Diretto da Guillermo del Toro: Blade si allea con i vampiri contro una razza mutata ancora più letale.' },
+      { id: 143, section: 'filmlegacy', title: 'Daredevil', year: 2003, releaseSort: 2003.02, type: 'M', duration: 103, universe: 'Terra-701306', timelineLabel: '2003', timelineSort: 5002.1, isDoomsdayKey: false, desc: 'Ben Affleck interpreta Matt Murdock contro il Kingpin di Michael Clarke Duncan e Bullseye.' },
+      { id: 144, section: 'filmlegacy', title: 'Hulk', year: 2003, releaseSort: 2003.06, type: 'M', duration: 138, universe: 'Terra-400083', timelineLabel: '2003', timelineSort: 5003.1, isDoomsdayKey: false, desc: 'La versione autoriale di Ang Lee con Eric Bana nei panni di Bruce Banner.' },
+      { id: 145, section: 'filmlegacy', title: 'The Punisher', year: 2004, releaseSort: 2004.04, type: 'M', duration: 124, universe: 'Terra-58732', timelineLabel: '2004', timelineSort: 5004.1, isDoomsdayKey: false, desc: 'Thomas Jane interpreta Frank Castle nella sua vendetta contro il boss Howard Saint.' },
+      { id: 146, section: 'filmlegacy', title: 'Blade: Trinity', year: 2004, releaseSort: 2004.12, type: 'M', duration: 113, universe: 'Terra-26320', timelineLabel: '2004', timelineSort: 5001.3, isDoomsdayKey: false, desc: 'Capitolo finale della trilogia di Wesley Snipes contro Dracula.' },
+      { id: 147, section: 'filmlegacy', title: 'Elektra', year: 2005, releaseSort: 2005.01, type: 'M', duration: 97, universe: 'Terra-701306', timelineLabel: '2005', timelineSort: 5002.2, isDoomsdayKey: false, desc: 'Spin-off con Jennifer Garner (poi tornata come cameo nel Vuoto di Deadpool & Wolverine).' },
+      { id: 148, section: 'filmlegacy', title: 'Man-Thing - La natura del terrore', year: 2005, releaseSort: 2005.04, type: 'M', duration: 97, universe: 'Pre-MCU', timelineLabel: '2005', timelineSort: 5005.1, isDoomsdayKey: false, desc: 'Horror paludoso dedicato al mostro guardiano del Nesso di Tutte le Realtà.' },
+      { id: 149, section: 'filmlegacy', title: 'I Fantastici 4', year: 2005, releaseSort: 2005.07, type: 'M', duration: 106, universe: 'Terra-121698', timelineLabel: '2005', timelineSort: 5006.1, isDoomsdayKey: false, desc: 'La prima squadra cinematografica dei Fantastici 4 (con Chris Evans come Torcia Umana) contro il Dottor Destino.' },
+      { id: 150, section: 'filmlegacy', title: 'Ghost Rider', year: 2007, releaseSort: 2007.02, type: 'M', duration: 110, universe: 'Terra-121347', timelineLabel: '2007', timelineSort: 5007.1, isDoomsdayKey: false, desc: 'Nicolas Cage è lo stuntman Johnny Blaze, legato da un patto con Mefisto.' },
+      { id: 151, section: 'filmlegacy', title: 'I Fantastici 4 e Silver Surfer', year: 2007, releaseSort: 2007.06, type: 'M', duration: 92, universe: 'Terra-121698', timelineLabel: '2007', timelineSort: 5006.2, isDoomsdayKey: false, desc: 'Il ritorno della Prima Famiglia Fox alle prese con l\'araldo cosmico Silver Surfer e Galactus.' },
+      { id: 152, section: 'filmlegacy', title: 'Punisher - Zona di guerra', year: 2008, releaseSort: 2008.12, type: 'M', duration: 103, universe: 'Terra-58732', timelineLabel: '2008', timelineSort: 5004.2, isDoomsdayKey: false, desc: 'Versione iper-violenta e fedele ai fumetti MAX con Ray Stevenson.' },
+      { id: 153, section: 'filmlegacy', title: 'Ghost Rider - Spirito di vendetta', year: 2011, releaseSort: 2011.12, type: 'M', duration: 96, universe: 'Terra-121347', timelineLabel: '2011', timelineSort: 5007.2, isDoomsdayKey: false, desc: 'Johnny Blaze torna in Europa orientale per impedire al Diavolo di incarnarsi.' },
+      { id: 154, section: 'filmlegacy', title: 'Fantastic 4 - I Fantastici Quattro', year: 2015, releaseSort: 2015.085, type: 'M', duration: 100, universe: 'Terra-15866', timelineLabel: '2015', timelineSort: 5008.1, isDoomsdayKey: false, desc: 'Reboot cupo e fantascientifico di Josh Trank ispirato alla linea Ultimate.' },
+
+      // ==================== SEZIONE 7: ANIMAZIONE MARVEL ====================
+      { id: 155, section: 'animation', title: 'X-Men: The Animated Series (Stagioni 1-5)', year: 1992, releaseSort: 1992.10, type: 'A', duration: 1672, episodes: '76 ep', universe: 'Terra-92131', timelineLabel: '1992-1997', timelineSort: 6000.1, isDoomsdayKey: false, desc: 'La leggendaria serie animata anni \'90 che ha definito gli X-Men per un\'intera generazione.' },
+      { id: 156, section: 'animation', title: 'Spider-Man: The Animated Series (Stagioni 1-5)', year: 1994, releaseSort: 1994.11, type: 'A', duration: 1430, episodes: '65 ep', universe: 'Terra-92131', timelineLabel: '1994-1998', timelineSort: 6000.2, isDoomsdayKey: false, desc: 'L\'iconica serie animata di Spider-Man ambientata nello stesso universo degli X-Men anni \'90.' },
+      { id: 157, section: 'animation', title: 'X-Men \'97 - Stagione 1', year: 2024, releaseSort: 2024.03, type: 'A', duration: 320, episodes: '10 ep', universe: 'Terra-92131', timelineLabel: '1997 (Animato)', timelineSort: 6000.3, isDoomsdayKey: false, desc: 'Acclamatissimo sequel diretto della serie anni \'90, ricco di fedeltà fumettistica e dramma.' },
+      { id: 158, section: 'animation', title: 'X-Men \'97 - Stagione 2', year: 2026, releaseSort: 2026.06, type: 'A', duration: 320, episodes: '10 ep', universe: 'Terra-92131', timelineLabel: '1997+ (Animato)', timelineSort: 6000.4, isDoomsdayKey: false, desc: 'Gli X-Men dispersi nel tempo affrontano Apocalisse nella seconda stagione.' },
+      { id: 159, section: 'animation', title: 'Big Hero 6', year: 2014, releaseSort: 2014.11, type: 'A', duration: 102, universe: 'Disney/Marvel', timelineLabel: 'San Fransokyo', timelineSort: 6001.0, isDoomsdayKey: false, desc: 'Film Disney premio Oscar liberamente ispirato all\'omonimo team di supereroi Marvel.' },
+      { id: 160, section: 'animation', title: 'M.O.D.O.K.', year: 2021, releaseSort: 2021.05, type: 'A', duration: 250, episodes: '10 ep', universe: 'Hulu/Marvel', timelineLabel: 'Stop-motion', timelineSort: 6002.0, isDoomsdayKey: false, desc: 'Commedia animata in stop-motion sulla crisi di mezza età del supercattivo megalomane M.O.D.O.K.' },
+      { id: 161, section: 'animation', title: 'Hit-Monkey - Stagioni 1-2', year: 2021, releaseSort: 2021.112, type: 'A', duration: 500, episodes: '20 ep', universe: 'Hulu/Marvel', timelineLabel: 'Animato', timelineSort: 6002.1, isDoomsdayKey: false, desc: 'Un macaco giapponese guidato dal fantasma di un sicario affronta la malavita di Tokyo e New York.' },
+      { id: 162, section: 'animation', title: 'Moon Girl e Devil Dinosaur - Stagioni 1-2', year: 2023, releaseSort: 2023.025, type: 'A', duration: 900, episodes: '41 ep', universe: 'Disney/Marvel', timelineLabel: 'Animato', timelineSort: 6003.0, isDoomsdayKey: false, desc: 'La tredicenne geniale Lunella Lafayette difende il Lower East Side con il suo T-Rex rosso.' }
+    ];
+
+    // ID pre-spuntati al primissimo avvio (i titoli già visti dall'utente)
+    const INITIAL_WATCHED_IDS = [
+      7, 28, 1, 3, 2, 6, 9, 11, 13, 14, 15, 24, 16, 17, 19, 20, 21, 22, 23, 25,
+      26, 27, 29, 30, 34, 32, 36, 33, 39, 38, 41, 42, 53, 57, 78, 79, 85, 98, 100
+    ];
+
+    /*************************************************************************
+     * 3. STATO APPLICAZIONE & LOCALSTORAGE
+     *************************************************************************/
+    const STORAGE_KEY = 'marvel_multiverse_tracker_v1';
+
+    let userState = {
+      watched: {},      // { [id]: true }
+      ratings: {},      // { [id]: 1..5 }
+      notes: {},        // { [id]: "string" }
+      collapsed: {},    // { [sectionId]: true }
+      customTitles: []  // Array di titoli aggiunti dall'utente
+    };
+
+    let uiState = {
+      viewMode: 'category',   // 'category' | 'timeline' | 'release'
+      search: '',
+      format: 'all',          // 'all' | 'M' | 'S' | 'SP' | 'A'
+      status: 'all',          // 'all' | 'watched' | 'unwatched'
+      doomsdayOnly: false,
+      customOnly: false,
+      expandedItems: {},      // { [id]: true }
+      confirmDeleteId: null,
+      pendingConfirm: null
+    };
+
+    function getAllTitles() {
+      return [...CATALOG, ...(userState.customTitles || [])];
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          userState.watched = parsed.watched || {};
+          userState.ratings = parsed.ratings || {};
+          userState.notes = parsed.notes || {};
+          userState.collapsed = parsed.collapsed || {};
+          userState.customTitles = Array.isArray(parsed.customTitles) ? parsed.customTitles : [];
+        } else {
+          // Primo avvio: pre-compila i titoli già visti
+          INITIAL_WATCHED_IDS.forEach(id => { userState.watched[id] = true; });
+          saveState();
+        }
+      } catch (e) {
+        INITIAL_WATCHED_IDS.forEach(id => { userState.watched[id] = true; });
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(userState));
+      } catch (e) {
+        showToast('Errore nel salvataggio locale');
+      }
+    }
+
+    /*************************************************************************
+     * 3B. GENERAZIONE ICONA PWA & MANIFEST DINAMICO
+     *************************************************************************/
+    let generatedIcon512 = '';
+    let generatedIcon180 = '';
+
+    function drawPwaIcon(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      // Sfondo radiale cosmico scuro
+      const bgGrad = ctx.createRadialGradient(size * 0.5, size * 0.35, size * 0.08, size * 0.5, size * 0.5, size * 0.72);
+      bgGrad.addColorStop(0, '#1e1638');
+      bgGrad.addColorStop(0.55, '#0f1222');
+      bgGrad.addColorStop(1, '#0b0c14');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, size, size);
+
+      // Bagliore multiversale morbido
+      const glow = ctx.createRadialGradient(size * 0.5, size * 0.5, size * 0.1, size * 0.5, size * 0.5, size * 0.45);
+      glow.addColorStop(0, 'rgba(56, 189, 248, 0.22)');
+      glow.addColorStop(0.6, 'rgba(226, 54, 54, 0.14)');
+      glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, size, size);
+
+      // Anello portale multiversale sfumato rosso -> ciano -> viola
+      const ringGrad = ctx.createLinearGradient(size * 0.15, size * 0.15, size * 0.85, size * 0.85);
+      ringGrad.addColorStop(0, '#E23636');
+      ringGrad.addColorStop(0.5, '#38BDF8');
+      ringGrad.addColorStop(1, '#C084FC');
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(size * 0.5, size * 0.5, size * 0.38, 0, Math.PI * 2);
+      ctx.strokeStyle = ringGrad;
+      ctx.lineWidth = size * 0.042;
+      ctx.shadowColor = 'rgba(56, 189, 248, 0.65)';
+      ctx.shadowBlur = size * 0.06;
+      ctx.stroke();
+      ctx.restore();
+
+      // Grande "M" geometrica audace al centro
+      ctx.save();
+      const mGrad = ctx.createLinearGradient(size * 0.25, size * 0.28, size * 0.75, size * 0.75);
+      mGrad.addColorStop(0, '#ffffff');
+      mGrad.addColorStop(0.5, '#f8fafc');
+      mGrad.addColorStop(1, '#cbd5e1');
+      ctx.fillStyle = mGrad;
+      ctx.shadowColor = 'rgba(226, 54, 54, 0.55)';
+      ctx.shadowBlur = size * 0.05;
+
+      const left = size * 0.27;
+      const right = size * 0.73;
+      const top = size * 0.30;
+      const bottom = size * 0.70;
+      const thick = size * 0.095;
+      const midX = size * 0.5;
+      const midY = size * 0.54;
+
+      ctx.beginPath();
+      ctx.moveTo(left, bottom);
+      ctx.lineTo(left, top);
+      ctx.lineTo(left + thick, top);
+      ctx.lineTo(midX, midY - thick * 0.45);
+      ctx.lineTo(right - thick, top);
+      ctx.lineTo(right, top);
+      ctx.lineTo(right, bottom);
+      ctx.lineTo(right - thick, bottom);
+      ctx.lineTo(right - thick, top + thick * 1.45);
+      ctx.lineTo(midX, midY + thick * 0.65);
+      ctx.lineTo(left + thick, top + thick * 1.45);
+      ctx.lineTo(left + thick, bottom);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      return canvas.toDataURL('image/png');
+    }
+
+    function initPwaAssets() {
+      try {
+        generatedIcon512 = drawPwaIcon(512);
+        generatedIcon180 = drawPwaIcon(180);
+
+        const appleLink = document.getElementById('appleTouchIcon');
+        const pngLink = document.getElementById('pngIcon');
+        const previewImg = document.getElementById('pwaIconPreview');
+        if (appleLink) appleLink.href = generatedIcon180;
+        if (pngLink) pngLink.href = generatedIcon512;
+        if (previewImg) previewImg.src = generatedIcon180;
+
+        // Manifest dinamico via Blob URL (funziona subito zero-config)
+        const manifestObj = {
+          name: 'Marvel Multiverse Tracker',
+          short_name: 'Marvel Tracker',
+          description: 'La checklist completa del Multiverso Marvel aggiornata al 2026.',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#0b0c14',
+          theme_color: '#0b0c14',
+          icons: [
+            { src: generatedIcon180, sizes: '180x180', type: 'image/png' },
+            { src: generatedIcon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(blob);
+        const manifestLink = document.getElementById('pwaManifest');
+        if (manifestLink) manifestLink.href = manifestUrl;
+      } catch (e) {
+        // Fallback silenzioso su SVG inline
+      }
+    }
+
+    /*************************************************************************
+     * 4. UTILITY & FORMATTING
+     *************************************************************************/
+    function formatMinutes(mins) {
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      if (h === 0) return `${m}m`;
+      if (m === 0) return `${h}h`;
+      return `${h}h ${m}m`;
+    }
+
+    function formatHoursShort(mins) {
+      const h = Math.round(mins / 60);
+      return `${h}h`;
+    }
+
+    function getSectionMeta(sectionId) {
+      return SECTIONS.find(s => s.id === sectionId) || SECTIONS[0];
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+      }, 2400);
+    }
+
+    /*************************************************************************
+     * 5. CALCOLO STATISTICHE GLOBALI & FILTRAGGIO
+     *************************************************************************/
+    function updateGlobalStats() {
+      const all = getAllTitles();
+      const total = all.length;
+      let watchedCount = 0;
+      let totalMins = 0;
+      let watchedMins = 0;
+
+      for (const item of all) {
+        totalMins += (Number(item.duration) || 0);
+        if (userState.watched[item.id]) {
+          watchedCount++;
+          watchedMins += (Number(item.duration) || 0);
+        }
+      }
+
+      const pct = total ? Math.round((watchedCount / total) * 100) : 0;
+      document.getElementById('headerTotalBadge').textContent = `Aggiornato a Dicembre 2026 • ${total} Titoli`;
+      document.getElementById('globalPercent').textContent = `${pct}%`;
+      document.getElementById('globalWatchedCount').textContent = watchedCount;
+      document.getElementById('globalTotalCount').textContent = total;
+      document.getElementById('globalWatchedHours').textContent = formatHoursShort(watchedMins);
+      document.getElementById('globalTotalHours').textContent = formatHoursShort(totalMins);
+      document.getElementById('globalProgressBar').style.width = `${pct}%`;
+    }
+
+    function getFilteredItems() {
+      const q = uiState.search.trim().toLowerCase();
+      return getAllTitles().filter(item => {
+        if (uiState.doomsdayOnly && !item.isDoomsdayKey) return false;
+        if (uiState.customOnly && !item.isCustom) return false;
+        if (uiState.format !== 'all' && item.type !== uiState.format) return false;
+        const isW = !!userState.watched[item.id];
+        if (uiState.status === 'watched' && !isW) return false;
+        if (uiState.status === 'unwatched' && isW) return false;
+
+        if (q) {
+          const hay = `${item.title} ${item.year} ${item.universe} ${item.timelineLabel} ${item.desc} ${item.subPhase || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    /*************************************************************************
+     * 6. RENDERING UI
+     *************************************************************************/
+    function renderItemRow(item, accentColor) {
+      const isWatched = !!userState.watched[item.id];
+      const isExpanded = !!uiState.expandedItems[item.id];
+      const rating = userState.ratings[item.id] || 0;
+      const note = userState.notes[item.id] || '';
+      const fmt = FORMAT_META[item.type] || FORMAT_META.M;
+      const durText = item.episodes ? `${item.episodes} • ~${formatMinutes(item.duration)}` : formatMinutes(item.duration);
+      const isConfirmingDel = uiState.confirmDeleteId === String(item.id);
+
+      const starsHtml = [1, 2, 3, 4, 5].map(n => `
+        <button type="button" data-action="rate" data-id="${item.id}" data-star="${n}" class="star-btn text-lg leading-none ${n <= rating ? 'text-amber-400' : 'text-slate-600 hover:text-amber-300'}" aria-label="${n} stelle">★</button>
+      `).join('');
+
+      return `
+        <div class="group rounded-xl transition-colors ${isWatched ? 'bg-white/[0.03]' : 'bg-white/[0.015] hover:bg-white/[0.04]'} border border-white/[0.06]" data-item-card="${item.id}">
+          <div class="flex items-start sm:items-center gap-3 p-3">
+            <!-- Checkbox -->
+            <input
+              type="checkbox"
+              class="custom-check mt-0.5 sm:mt-0"
+              style="--accent-color: ${accentColor}"
+              data-action="toggle-watch"
+              data-id="${item.id}"
+              ${isWatched ? 'checked' : ''}
+              aria-label="Segna ${item.title} come visto"
+            />
+
+            <!-- Main clickable info -->
+            <div class="flex-1 min-w-0 cursor-pointer select-none" data-action="toggle-detail" data-id="${item.id}">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-sm sm:text-[15px] font-semibold leading-snug ${isWatched ? 'line-through text-slate-400' : 'text-slate-100'}">
+                  ${item.title}
+                </span>
+                <span class="text-xs font-medium text-slate-400">(${item.year})</span>
+                ${item.isDoomsdayKey ? `<span class="doomsday-badge px-1.5 py-0.5 rounded-md text-[10px] font-extrabold tracking-wide uppercase">🔥 Doomsday</span>` : ''}
+                ${item.isCustom ? `<span class="custom-badge px-1.5 py-0.5 rounded-md text-[10px] font-extrabold tracking-wide uppercase">✨ Custom</span>` : ''}
+              </div>
+
+              <!-- Meta badges -->
+              <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold border ${fmt.classes}">[${fmt.label}]</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-white/5 text-slate-300 border border-white/10">${durText}</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-800/80 text-slate-300 border border-white/5">${item.universe || 'Multiverso'}</span>
+                ${rating > 0 ? `<span class="text-[11px] font-bold text-amber-400 ml-0.5">★ ${rating}/5</span>` : ''}
+                ${note ? `<span class="text-[10px] text-sky-400" title="Ha note personali">📝</span>` : ''}
+              </div>
+            </div>
+
+            <!-- Expand chevron -->
+            <button type="button" data-action="toggle-detail" data-id="${item.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0" aria-label="Dettagli">
+              <svg class="w-4 h-4 transition-transform duration-200 ${isExpanded ? 'rotate-180 text-sky-400' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Inline Detail Panel -->
+          ${isExpanded ? `
+            <div class="detail-panel px-3.5 pb-3.5 pt-2 border-t border-white/[0.06] bg-black/25 rounded-b-xl space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="text-slate-400">
+                  ⏳ Collocazione temporale: <strong class="text-slate-200">${item.timelineLabel || item.year}</strong>
+                </span>
+                <div class="flex items-center gap-1">
+                  <span class="text-slate-400 mr-1">Voto:</span>
+                  ${starsHtml}
+                </div>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${item.desc || 'Nessuna sinossi inserita.'}</p>
+              <div>
+                <textarea
+                  rows="2"
+                  data-action="edit-note"
+                  data-id="${item.id}"
+                  placeholder="Aggiungi una nota personale (salvata automaticamente)..."
+                  class="w-full p-2.5 rounded-lg bg-slate-950/70 border border-white/10 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-sky-400/60 transition"
+                >${note.replace(/</g, '&lt;')}</textarea>
+              </div>
+              ${item.isCustom ? `
+                <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-white/10">
+                  <button type="button" data-action="edit-custom" data-id="${item.id}" class="px-3 py-1.5 rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-semibold hover:bg-sky-500/25 transition">
+                    ✏️ Modifica
+                  </button>
+                  ${isConfirmingDel ? `
+                    <button type="button" data-action="confirm-delete-custom" data-id="${item.id}" class="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-500 transition">
+                      ⚠️ Conferma eliminazione
+                    </button>
+                    <button type="button" data-action="cancel-delete-custom" class="px-2.5 py-1.5 rounded-lg bg-white/10 text-slate-300 text-xs font-semibold hover:bg-white/20 transition">
+                      Annulla
+                    </button>
+                  ` : `
+                    <button type="button" data-action="ask-delete-custom" data-id="${item.id}" class="px-3 py-1.5 rounded-lg bg-red-500/15 border border-red-400/30 text-red-300 text-xs font-semibold hover:bg-red-500/25 transition">
+                      🗑️ Elimina
+                    </button>
+                  `}
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderCategoryView(items) {
+      let html = '';
+      const allTitles = getAllTitles();
+      for (const sec of SECTIONS) {
+        const secItems = items.filter(i => i.section === sec.id);
+        if (secItems.length === 0) continue;
+
+        // Calculate section progress over ALL items (catalog + custom) in this section
+        const allSecItems = allTitles.filter(i => i.section === sec.id);
+        const watchedInSec = allSecItems.filter(i => userState.watched[i.id]).length;
+        const pct = Math.round((watchedInSec / allSecItems.length) * 100);
+        const isCollapsed = !!userState.collapsed[sec.id];
+
+        // Group by subPhase if present
+        let bodyHtml = '';
+        if (!isCollapsed) {
+          let currentPhase = null;
+          for (const item of secItems) {
+            if (item.subPhase && item.subPhase !== currentPhase) {
+              currentPhase = item.subPhase;
+              bodyHtml += `
+                <div class="pt-3 pb-1 px-1 flex items-center gap-2">
+                  <span class="text-[11px] font-extrabold uppercase tracking-widest" style="color: ${sec.color}">${currentPhase}</span>
+                  <div class="h-px flex-1 bg-white/10"></div>
+                </div>
+              `;
+            }
+            bodyHtml += renderItemRow(item, sec.color);
+          }
+        }
+
+        html += `
+          <section class="glass-panel rounded-2xl overflow-hidden" style="border-top: 2px solid ${sec.color}">
+            <button type="button" data-action="toggle-section" data-section="${sec.id}" class="w-full text-left p-4 flex items-center justify-between gap-3 hover:bg-white/[0.03] transition">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <h2 class="font-display text-2xl sm:text-3xl tracking-wide text-white leading-none">${sec.title}</h2>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold" style="background:${sec.badgeBg}; color:${sec.color}">
+                    ${watchedInSec}/${allSecItems.length}
+                  </span>
+                </div>
+                <p class="text-xs text-slate-400 mt-0.5">${sec.subtitle}</p>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <span class="text-xs font-bold text-slate-300 hidden sm:inline">${pct}%</span>
+                <svg class="w-5 h-5 text-slate-400 transition-transform duration-200 ${isCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+              </div>
+            </button>
+
+            <!-- Section Progress Bar -->
+            <div class="px-4 pb-3">
+              <div class="w-full h-1.5 rounded-full bg-slate-800/80 overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-500" style="width:${pct}%; background-color:${sec.color}"></div>
+              </div>
+            </div>
+
+            ${!isCollapsed ? `<div class="px-3 pb-3 space-y-2">${bodyHtml}</div>` : ''}
+          </section>
+        `;
+      }
+      return html;
+    }
+
+    function renderFlatSortedView(items, mode) {
+      const sorted = [...items].sort((a, b) => {
+        if (mode === 'timeline') return a.timelineSort - b.timelineSort;
+        return a.releaseSort - b.releaseSort;
+      });
+
+      const title = mode === 'timeline' ? 'Ordine Cronologico (Timeline)' : 'Ordine di Uscita (1986 — 2027)';
+      const sub = mode === 'timeline'
+        ? 'Ordinato per epoca in-universe: prima la Sacra Linea Temporale MCU, poi gli universi paralleli.'
+        : 'Tutti i 162 prodotti Marvel in ordine cronologico di distribuzione originale.';
+
+      const rows = sorted.map(item => {
+        const sec = getSectionMeta(item.section);
+        return renderItemRow(item, sec.color);
+      }).join('');
+
+      return `
+        <section class="glass-panel rounded-2xl overflow-hidden border-t-2 border-sky-400">
+          <div class="p-4 border-b border-white/10">
+            <h2 class="font-display text-2xl sm:text-3xl tracking-wide text-white">${title}</h2>
+            <p class="text-xs text-slate-400 mt-0.5">${sub} (${sorted.length} titoli mostrati)</p>
+          </div>
+          <div class="p-3 space-y-2">${rows}</div>
+        </section>
+      `;
+    }
+
+    function updateFilterUI() {
+      // View mode buttons
+      document.querySelectorAll('.view-btn').forEach(btn => {
+        const active = btn.dataset.view === uiState.viewMode;
+        btn.className = `view-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+          active ? 'bg-sky-500 text-slate-950 shadow' : 'text-slate-400 hover:text-white'
+        }`;
+      });
+
+      // Doomsday filter
+      const ddBtn = document.getElementById('btnDoomsdayFilter');
+      if (uiState.doomsdayOnly) {
+        ddBtn.className = 'shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5 bg-emerald-500 text-slate-950 border-emerald-400 shadow-lg shadow-emerald-500/25';
+      } else {
+        ddBtn.className = 'shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5 bg-emerald-500/10 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/20';
+      }
+
+      // Custom filter
+      const custBtn = document.getElementById('btnCustomFilter');
+      if (uiState.customOnly) {
+        custBtn.className = 'shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5 bg-purple-500 text-white border-purple-400 shadow-lg shadow-purple-500/25';
+      } else {
+        custBtn.className = 'shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5 bg-purple-500/10 text-purple-300 border-purple-500/30 hover:bg-purple-500/20';
+      }
+
+      // Status pills
+      document.querySelectorAll('.status-pill').forEach(btn => {
+        const active = btn.dataset.status === uiState.status;
+        btn.className = `status-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
+          active ? 'bg-white text-slate-950 border-white' : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'
+        }`;
+      });
+
+      // Format pills
+      document.querySelectorAll('.format-pill').forEach(btn => {
+        const active = btn.dataset.format === uiState.format;
+        btn.className = `format-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
+          active ? 'bg-sky-400 text-slate-950 border-sky-400' : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'
+        }`;
+      });
+
+      // Clear search button
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !uiState.search);
+
+      // Expand/Collapse All label
+      const allCollapsed = SECTIONS.every(s => userState.collapsed[s.id]);
+      document.getElementById('labelExpandAll').textContent = allCollapsed ? 'Espandi' : 'Comprimi';
+    }
+
+    function render() {
+      updateGlobalStats();
+      updateFilterUI();
+
+      const items = getFilteredItems();
+      const container = document.getElementById('appContent');
+      const empty = document.getElementById('emptyState');
+
+      if (items.length === 0) {
+        container.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      if (uiState.viewMode === 'category') {
+        container.innerHTML = renderCategoryView(items);
+      } else {
+        container.innerHTML = renderFlatSortedView(items, uiState.viewMode);
+      }
+    }
+
+    /*************************************************************************
+     * 7. EVENT LISTENERS (DELEGATION + CONTROLLI)
+     *************************************************************************/
+    document.getElementById('appContent').addEventListener('click', (e) => {
+      const target = e.target.closest('[data-action]');
+      if (!target) return;
+      const action = target.dataset.action;
+
+      if (action === 'toggle-section') {
+        const secId = target.dataset.section;
+        userState.collapsed[secId] = !userState.collapsed[secId];
+        saveState();
+        render();
+      } else if (action === 'toggle-detail') {
+        const id = target.dataset.id;
+        uiState.expandedItems[id] = !uiState.expandedItems[id];
+        if (!uiState.expandedItems[id] && uiState.confirmDeleteId === id) {
+          uiState.confirmDeleteId = null;
+        }
+        render();
+      } else if (action === 'rate') {
+        const id = target.dataset.id;
+        const star = Number(target.dataset.star);
+        userState.ratings[id] = userState.ratings[id] === star ? 0 : star;
+        saveState();
+        render();
+      } else if (action === 'edit-custom') {
+        openTitleModal(target.dataset.id);
+      } else if (action === 'ask-delete-custom') {
+        uiState.confirmDeleteId = target.dataset.id;
+        render();
+      } else if (action === 'cancel-delete-custom') {
+        uiState.confirmDeleteId = null;
+        render();
+      } else if (action === 'confirm-delete-custom') {
+        const id = target.dataset.id;
+        userState.customTitles = userState.customTitles.filter(t => String(t.id) !== String(id));
+        delete userState.watched[id];
+        delete userState.ratings[id];
+        delete userState.notes[id];
+        delete uiState.expandedItems[id];
+        uiState.confirmDeleteId = null;
+        saveState();
+        render();
+        showToast('Titolo personalizzato eliminato');
+      }
+    });
+
+    document.getElementById('appContent').addEventListener('change', (e) => {
+      const target = e.target;
+      if (target.dataset.action === 'toggle-watch') {
+        const id = target.dataset.id;
+        if (target.checked) {
+          userState.watched[id] = true;
+        } else {
+          delete userState.watched[id];
+        }
+        saveState();
+        render();
+      }
+    });
+
+    document.getElementById('appContent').addEventListener('input', (e) => {
+      const target = e.target;
+      if (target.dataset.action === 'edit-note') {
+        const id = target.dataset.id;
+        userState.notes[id] = target.value;
+        saveState();
+      }
+    });
+
+    // Search
+    const searchInput = document.getElementById('searchInput');
+    searchInput.addEventListener('input', (e) => {
+      uiState.search = e.target.value;
+      render();
+    });
+    document.getElementById('clearSearchBtn').addEventListener('click', () => {
+      uiState.search = '';
+      searchInput.value = '';
+      render();
+    });
+
+    // View mode buttons
+    document.querySelectorAll('.view-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        uiState.viewMode = btn.dataset.view;
+        render();
+      });
+    });
+
+    // Doomsday filter
+    document.getElementById('btnDoomsdayFilter').addEventListener('click', () => {
+      uiState.doomsdayOnly = !uiState.doomsdayOnly;
+      render();
+    });
+
+    // Custom filter
+    document.getElementById('btnCustomFilter').addEventListener('click', () => {
+      uiState.customOnly = !uiState.customOnly;
+      render();
+    });
+
+    // Status pills
+    document.querySelectorAll('.status-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        uiState.status = btn.dataset.status;
+        render();
+      });
+    });
+
+    // Format pills
+    document.querySelectorAll('.format-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        uiState.format = btn.dataset.format;
+        render();
+      });
+    });
+
+    // Reset filters
+    document.getElementById('btnResetFilters').addEventListener('click', () => {
+      uiState.search = '';
+      searchInput.value = '';
+      uiState.format = 'all';
+      uiState.status = 'all';
+      uiState.doomsdayOnly = false;
+      uiState.customOnly = false;
+      render();
+    });
+
+    // Expand / Collapse all
+    document.getElementById('btnToggleExpandAll').addEventListener('click', () => {
+      const allCollapsed = SECTIONS.every(s => userState.collapsed[s.id]);
+      SECTIONS.forEach(s => {
+        if (allCollapsed) delete userState.collapsed[s.id];
+        else userState.collapsed[s.id] = true;
+      });
+      saveState();
+      render();
+    });
+
+    /*************************************************************************
+     * 7B. MODALE AGGIUNGI / MODIFICA TITOLO PERSONALIZZATO
+     *************************************************************************/
+    const titleModal = document.getElementById('titleModal');
+    const customTitleForm = document.getElementById('customTitleForm');
+
+    function populateFormSelects() {
+      const secSelect = document.getElementById('ctSection');
+      secSelect.innerHTML = SECTIONS.map(s => `<option value="${s.id}">${s.title}</option>`).join('');
+
+      const phases = new Set();
+      getAllTitles().forEach(t => { if (t.subPhase) phases.add(t.subPhase); });
+      document.getElementById('phaseSuggestions').innerHTML = [...phases].map(p => `<option value="${p}"></option>`).join('');
+    }
+
+    function openTitleModal(editId = null) {
+      populateFormSelects();
+      customTitleForm.reset();
+      document.getElementById('ctEditId').value = '';
+
+      if (editId) {
+        const item = userState.customTitles.find(t => String(t.id) === String(editId));
+        if (!item) return;
+        document.getElementById('titleModalHeading').textContent = 'Modifica Titolo Personalizzato';
+        document.getElementById('ctEditId').value = item.id;
+        document.getElementById('ctTitle').value = item.title;
+        document.getElementById('ctYear').value = item.year;
+        document.getElementById('ctSection').value = item.section;
+        document.getElementById('ctSubPhase').value = item.subPhase || '';
+        document.getElementById('ctType').value = item.type;
+        document.getElementById('ctHours').value = Math.floor((item.duration || 0) / 60);
+        document.getElementById('ctMinutes').value = (item.duration || 0) % 60;
+        document.getElementById('ctUniverse').value = item.universe || '';
+        document.getElementById('ctTimelineLabel').value = item.timelineLabel || '';
+        document.getElementById('ctEpisodes').value = item.episodes || '';
+        document.getElementById('ctTimelineSort').value = item.timelineSort || '';
+        document.getElementById('ctReleaseSort').value = item.releaseSort || '';
+        document.getElementById('ctDoomsday').checked = !!item.isDoomsdayKey;
+        document.getElementById('ctWatched').checked = !!userState.watched[item.id];
+        document.getElementById('ctDesc').value = item.desc || '';
+        document.getElementById('ctRating').value = userState.ratings[item.id] || 0;
+        document.getElementById('ctNote').value = userState.notes[item.id] || '';
+      } else {
+        document.getElementById('titleModalHeading').textContent = 'Aggiungi Nuovo Titolo';
+        document.getElementById('ctYear').value = new Date().getFullYear();
+        document.getElementById('ctHours').value = 2;
+        document.getElementById('ctMinutes').value = 0;
+      }
+
+      titleModal.classList.remove('hidden');
+    }
+
+    document.getElementById('btnOpenAddModal').addEventListener('click', () => openTitleModal(null));
+    document.getElementById('btnCloseTitleModal').addEventListener('click', () => titleModal.classList.add('hidden'));
+    document.getElementById('btnCancelTitleModal').addEventListener('click', () => titleModal.classList.add('hidden'));
+    titleModal.addEventListener('click', (e) => { if (e.target === titleModal) titleModal.classList.add('hidden'); });
+
+    customTitleForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('ctEditId').value;
+      const title = document.getElementById('ctTitle').value.trim();
+      const year = Number(document.getElementById('ctYear').value) || 2027;
+      if (!title) return;
+
+      const hours = Math.max(0, Number(document.getElementById('ctHours').value) || 0);
+      const mins = Math.max(0, Number(document.getElementById('ctMinutes').value) || 0);
+      const duration = Math.max(1, hours * 60 + mins);
+
+      const timelineSortRaw = document.getElementById('ctTimelineSort').value;
+      const releaseSortRaw = document.getElementById('ctReleaseSort').value;
+
+      const id = editId || `custom_${Date.now()}`;
+      const newObj = {
+        id,
+        isCustom: true,
+        section: document.getElementById('ctSection').value,
+        subPhase: document.getElementById('ctSubPhase').value.trim() || undefined,
+        title,
+        year,
+        releaseSort: releaseSortRaw !== '' ? Number(releaseSortRaw) : year + 0.99,
+        type: document.getElementById('ctType').value,
+        duration,
+        episodes: document.getElementById('ctEpisodes').value.trim() || undefined,
+        universe: document.getElementById('ctUniverse').value.trim() || 'Terra-616',
+        timelineLabel: document.getElementById('ctTimelineLabel').value.trim() || String(year),
+        timelineSort: timelineSortRaw !== '' ? Number(timelineSortRaw) : year + 0.99,
+        isDoomsdayKey: document.getElementById('ctDoomsday').checked,
+        desc: document.getElementById('ctDesc').value.trim()
+      };
+
+      if (editId) {
+        const idx = userState.customTitles.findIndex(t => String(t.id) === String(editId));
+        if (idx !== -1) userState.customTitles[idx] = newObj;
+      } else {
+        userState.customTitles.push(newObj);
+      }
+
+      // Stato visto, voto e note
+      if (document.getElementById('ctWatched').checked) {
+        userState.watched[id] = true;
+      } else {
+        delete userState.watched[id];
+      }
+
+      const rating = Number(document.getElementById('ctRating').value) || 0;
+      if (rating > 0) userState.ratings[id] = rating;
+      else delete userState.ratings[id];
+
+      const note = document.getElementById('ctNote').value.trim();
+      if (note) userState.notes[id] = note;
+      else delete userState.notes[id];
+
+      saveState();
+      titleModal.classList.add('hidden');
+      render();
+      showToast(editId ? 'Titolo aggiornato!' : 'Nuovo titolo aggiunto!');
+    });
+
+    /*************************************************************************
+     * 8. MODALE GESTIONE DATI, KIT PWA & BACKUP
+     *************************************************************************/
+    const dataModal = document.getElementById('dataModal');
+    const confirmBox = document.getElementById('confirmBox');
+    const confirmMessage = document.getElementById('confirmMessage');
+
+    document.getElementById('btnOpenDataModal').addEventListener('click', () => {
+      confirmBox.classList.add('hidden');
+      dataModal.classList.remove('hidden');
+    });
+
+    document.getElementById('btnCloseDataModal').addEventListener('click', () => {
+      dataModal.classList.add('hidden');
+    });
+
+    dataModal.addEventListener('click', (e) => {
+      if (e.target === dataModal) dataModal.classList.add('hidden');
+    });
+
+    // Export Download
+    document.getElementById('btnDownloadJson').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(userState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `marvel-multiverse-backup-${new Date().toISOString().slice(0,10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON scaricato!');
+    });
+
+    // Export Copy
+    document.getElementById('btnCopyJson').addEventListener('click', () => {
+      const text = JSON.stringify(userState);
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Backup JSON copiato negli appunti!');
+      } catch (err) {
+        showToast('Impossibile copiare automaticamente');
+      }
+      ta.remove();
+    });
+
+    // Import from text
+    function applyImportedData(rawText) {
+      try {
+        const parsed = JSON.parse(rawText);
+        if (typeof parsed !== 'object' || !parsed) throw new Error();
+        userState.watched = parsed.watched || {};
+        userState.ratings = parsed.ratings || {};
+        userState.notes = parsed.notes || {};
+        userState.collapsed = parsed.collapsed || {};
+        userState.customTitles = Array.isArray(parsed.customTitles) ? parsed.customTitles : [];
+        saveState();
+        render();
+        dataModal.classList.add('hidden');
+        showToast('Backup importato con successo!');
+      } catch (e) {
+        showToast('JSON non valido. Controlla il formato.');
+      }
+    }
+
+    // Download PWA Kit files (apple-touch-icon.png & manifest.json)
+    document.getElementById('btnDownloadIcon').addEventListener('click', () => {
+      if (!generatedIcon512) return showToast('Icona non disponibile');
+      const a = document.createElement('a');
+      a.href = generatedIcon512;
+      a.download = 'apple-touch-icon.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('apple-touch-icon.png scaricata!');
+    });
+
+    document.getElementById('btnDownloadManifest').addEventListener('click', () => {
+      const staticManifest = {
+        name: 'Marvel Multiverse Tracker',
+        short_name: 'Marvel Tracker',
+        description: 'La checklist completa del Multiverso Marvel.',
+        start_url: './',
+        display: 'standalone',
+        background_color: '#0b0c14',
+        theme_color: '#0b0c14',
+        icons: [
+          { src: './apple-touch-icon.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(staticManifest, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'manifest.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('manifest.json scaricato!');
+    });
+
+    document.getElementById('btnImportJsonText').addEventListener('click', () => {
+      const txt = document.getElementById('importJsonArea').value.trim();
+      if (!txt) return showToast('Incolla prima un JSON valido');
+      applyImportedData(txt);
+    });
+
+    document.getElementById('importJsonFile').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => applyImportedData(ev.target.result);
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // Inline confirmation for Reset / Clear
+    document.getElementById('btnRestoreInitial').addEventListener('click', () => {
+      uiState.pendingConfirm = 'restore';
+      confirmMessage.textContent = 'Vuoi ripristinare solo i tuoi 39 titoli iniziali già visti? Le spunte aggiunte dopo verranno resettate.';
+      confirmBox.classList.remove('hidden');
+    });
+
+    document.getElementById('btnClearAll').addEventListener('click', () => {
+      uiState.pendingConfirm = 'clear';
+      confirmMessage.textContent = 'Sei sicuro di voler azzerare TUTTE le spunte, i voti e le note personali?';
+      confirmBox.classList.remove('hidden');
+    });
+
+    document.getElementById('btnConfirmNo').addEventListener('click', () => {
+      confirmBox.classList.add('hidden');
+      uiState.pendingConfirm = null;
+    });
+
+    document.getElementById('btnConfirmYes').addEventListener('click', () => {
+      if (uiState.pendingConfirm === 'restore') {
+        userState.watched = {};
+        INITIAL_WATCHED_IDS.forEach(id => { userState.watched[id] = true; });
+        saveState();
+        render();
+        showToast('Titoli iniziali ripristinati!');
+      } else if (uiState.pendingConfirm === 'clear') {
+        userState = { watched: {}, ratings: {}, notes: {}, collapsed: {}, customTitles: [] };
+        saveState();
+        render();
+        showToast('Checklist svuotata!');
+      }
+      confirmBox.classList.add('hidden');
+      dataModal.classList.add('hidden');
+      uiState.pendingConfirm = null;
+    });
+
+    /*************************************************************************
+     * 9. AVVIO APPLICAZIONE
+     *************************************************************************/
+    initPwaAssets();
+    loadState();
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "Marvel Multiverse Tracker",
+  "short_name": "Marvel Tracker",
+  "description": "La checklist completa del Multiverso Marvel.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b0c14",
+  "theme_color": "#0b0c14",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
