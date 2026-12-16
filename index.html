@@ -20,8 +20,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
+  <link rel="stylesheet" href="style.css" />
 
-  <link rel="stylesheet" href="style.css"
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -48,9 +48,129 @@
       }
     }
   </script>
-
 </head>
 <body class="min-h-screen pb-24">
+
+  <!-- INITIAL SESSION LOADING VIEW -->
+  <div id="authLoadingView" class="min-h-screen flex flex-col items-center justify-center px-4 text-center">
+    <div class="w-10 h-10 rounded-full border-2 border-sky-400/30 border-t-sky-400 animate-spin mb-3"></div>
+    <p class="text-xs font-semibold uppercase tracking-widest text-slate-400">Connessione al Multiverso...</p>
+  </div>
+
+  <!-- AUTH VIEW (LOGIN / REGISTRAZIONE) -->
+  <section id="authView" class="hidden min-h-screen flex items-center justify-center px-4 py-10">
+    <div class="w-full max-w-md space-y-6">
+      <!-- Brand Header -->
+      <div class="text-center space-y-2">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold tracking-wider uppercase text-sky-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Aggiornato a Dicembre 2026, it's Doomsday!</span>
+        </div>
+        <h1 class="font-display text-4xl sm:text-5xl tracking-wide text-white leading-none">
+          MARVEL <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-sky-400 to-purple-400">MULTIVERSE TRACKER</span>
+        </h1>
+        <p class="text-slate-400 text-sm">Accedi o crea un account per salvare e sincronizzare i tuoi progressi.</p>
+      </div>
+
+      <!-- Auth Card -->
+      <div class="glass-panel rounded-2xl p-5 sm:p-6 border border-white/15 shadow-2xl space-y-5">
+        <!-- Tabs -->
+        <div class="grid grid-cols-2 gap-1 bg-slate-900/90 p-1 rounded-xl border border-white/10">
+          <button type="button" data-auth-tab="login" class="auth-tab-btn py-2 rounded-lg text-xs font-bold transition bg-sky-500 text-slate-950 shadow">
+            Accedi
+          </button>
+          <button type="button" data-auth-tab="register" class="auth-tab-btn py-2 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white">
+            Registrati
+          </button>
+        </div>
+
+        <!-- Config Warning -->
+        <div id="authConfigWarning" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-xs text-amber-200 leading-relaxed">
+          Configura <code class="font-mono text-amber-100">SUPABASE_URL</code> e <code class="font-mono text-amber-100">SUPABASE_ANON_KEY</code> in <code class="font-mono text-amber-100">supabase-config.js</code> per abilitare l'autenticazione.
+        </div>
+
+        <!-- Form -->
+        <form id="authForm" class="space-y-4" novalidate>
+          <div class="space-y-1.5">
+            <label for="authUsername" class="block text-xs font-semibold text-slate-300">Username</label>
+            <input
+              id="authUsername"
+              type="text"
+              required
+              minlength="2"
+              maxlength="30"
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="Es. TonyStark"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/70 transition"
+            />
+            <p class="text-[11px] text-slate-400">Distinzione maiuscole/minuscole attiva (es. <span class="text-slate-300">Loki</span> ≠ <span class="text-slate-300">loki</span>).</p>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="authPassword" class="block text-xs font-semibold text-slate-300">Password</label>
+            <input
+              id="authPassword"
+              type="password"
+              required
+              minlength="6"
+              autocomplete="current-password"
+              placeholder="Almeno 6 caratteri"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/70 transition"
+            />
+          </div>
+
+          <!-- Invite Code (solo in Registrazione) -->
+          <div id="authInviteCodeGroup" class="hidden space-y-1.5">
+            <label for="authInviteCode" class="block text-xs font-semibold text-slate-300">Codice Invito</label>
+            <input
+              id="authInviteCode"
+              type="text"
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="Inserisci il codice invito"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/70 transition"
+            />
+          </div>
+
+          <!-- Remember Me -->
+          <label for="authRememberMe" class="flex items-center gap-3 cursor-pointer select-none pt-0.5">
+            <input
+              id="authRememberMe"
+              type="checkbox"
+              checked
+              class="custom-check"
+              style="--accent-color: #38BDF8"
+            />
+            <div class="leading-tight">
+              <span class="block text-xs font-semibold text-slate-200">Ricordami</span>
+              <span class="block text-[11px] text-slate-400">Mantieni l'accesso attivo su questo dispositivo</span>
+            </div>
+          </label>
+
+          <!-- Error Box -->
+          <div id="authErrorBox" class="hidden p-3 rounded-xl bg-red-950/60 border border-red-500/40 text-xs text-red-200 font-medium"></div>
+
+          <button
+            id="btnAuthSubmit"
+            type="submit"
+            class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-red-500 via-sky-500 to-purple-500 text-white text-sm font-bold tracking-wide shadow-lg shadow-sky-500/20 hover:opacity-95 active:scale-[0.99] transition disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Accedi
+          </button>
+        </form>
+      </div>
+
+      <p class="text-center text-[11px] text-slate-500">
+        Marvel Multiverse Tracker <span data-app-version></span>
+      </p>
+    </div>
+  </section>
+
+  <!-- TRACKER SHELL (VISIBILE SOLO DA AUTENTICATI) -->
+  <div id="trackerShell" class="hidden">
 
   <!-- TOP HERO HEADER -->
   <header class="relative pt-5 pb-4 px-4 max-w-5xl mx-auto">
@@ -68,17 +188,13 @@
 
       <!-- Quick Actions -->
       <div class="flex flex-wrap items-center gap-2 self-start sm:self-end">
-        <button id="btnOpenAddModal" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-purple-500 text-white text-xs font-bold shadow-lg shadow-sky-500/20 hover:brightness-110 active:scale-95 transition flex items-center gap-1.5">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-          Aggiungi
-        </button>
         <button id="btnToggleExpandAll" class="px-3 py-2 rounded-xl glass-panel text-xs font-semibold text-slate-200 hover:bg-white/10 transition flex items-center gap-1.5">
           <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
           <span id="labelExpandAll">Comprimi</span>
         </button>
-        <button id="btnOpenDataModal" class="px-3 py-2 rounded-xl glass-panel text-xs font-semibold text-slate-200 hover:bg-white/10 transition flex items-center gap-1.5">
-          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21 3.582 4-8 4s-8-1.79-8-4"/></svg>
-          Gestione Dati
+        <button id="btnOpenSettingsModal" class="px-3 py-2 rounded-xl glass-panel text-xs font-semibold text-slate-200 hover:bg-white/10 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          Impostazioni
         </button>
       </div>
     </div>
@@ -152,13 +268,6 @@
         <button data-format="S" class="format-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition">Serie [S]</button>
         <button data-format="SP" class="format-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition">Speciali [SP]</button>
         <button data-format="A" class="format-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition">Animazione [A]</button>
-
-        <div class="h-4 w-px bg-white/10 shrink-0"></div>
-
-        <!-- Custom Titles Filter -->
-        <button id="btnCustomFilter" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5 bg-purple-500/10 text-purple-300 border-purple-500/30 hover:bg-purple-500/20">
-          ✨ Personalizzati
-        </button>
       </div>
     </div>
   </div>
@@ -176,230 +285,66 @@
     </button>
   </div>
 
-  <!-- ADD / EDIT CUSTOM TITLE MODAL -->
-  <div id="titleModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-    <div class="glass-panel rounded-2xl max-w-xl w-full p-5 sm:p-6 border border-white/15 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h2 id="titleModalHeading" class="font-display text-2xl tracking-wide text-white">Aggiungi Nuovo Titolo</h2>
-        <button id="btnCloseTitleModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-
-      <form id="customTitleForm" class="space-y-3.5 text-xs">
-        <input type="hidden" id="ctEditId" value="" />
-
-        <!-- Titolo & Anno -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="sm:col-span-2 space-y-1">
-            <label class="block font-semibold text-slate-300">Titolo *</label>
-            <input id="ctTitle" type="text" required placeholder="es. Avengers: Secret Wars" class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white focus:outline-none focus:border-sky-400" />
-          </div>
-          <div class="space-y-1">
-            <label class="block font-semibold text-slate-300">Anno uscita *</label>
-            <input id="ctYear" type="number" required min="1940" max="2100" placeholder="2027" class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white focus:outline-none focus:border-sky-400" />
-          </div>
-        </div>
-
-        <!-- Saga & Fase -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="space-y-1">
-            <label class="block font-semibold text-slate-300">Categoria / Saga *</label>
-            <select id="ctSection" required class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white focus:outline-none focus:border-sky-400"></select>
-          </div>
-          <div class="space-y-1">
-            <label class="block font-semibold text-slate-300">Sottocategoria / Fase</label>
-            <input id="ctSubPhase" type="text" list="phaseSuggestions" placeholder="es. Fase 7 o Mutant Saga" class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white focus:outline-none focus:border-sky-400" />
-            <datalist id="phaseSuggestions"></datalist>
-          </div>
-        </div>
-
-        <!-- Formato & Durata -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="space-y-1">
-            <label class="block font-semibold text-slate-300">Formato *</label>
-            <select id="ctType" required class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white focus:outline-none focus:border-sky-400">
-              <option value="M">[M] Film</option>
-              <option value="S">[S] Serie TV</option>
-              <option value="SP">[SP] Speciale / One-Shot</option>
-              <option value="A">[A] Animazione</option>
-            </select>
-          </div>
-          <div class="space-y-1">
-            <label class="block font-semibold text-slate-300">Durata (Ore & Minuti)</label>
-            <div class="grid grid-cols-2 gap-2">
-              <input id="ctHours" type="number" min="0" max="500" placeholder="Ore (es. 2)" class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white focus:outline-none focus:border-sky-400" />
-              <input id="ctMinutes" type="number" min="0" max="59" placeholder="Min (es. 15)" class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white focus:outline-none focus:border-sky-400" />
-            </div>
-          </div>
-        </div>
-
-        <!-- Episodi (opzionale) & Universo -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="space-y-1">
-            <label class="block font-semibold text-slate-300">Universo / Realtà</label>
-            <input id="ctUniverse" type="text" list="universeSuggestions" placeholder="es. Terra-616" class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white focus:outline-none focus:border-sky-400" />
-            <datalist id="universeSuggestions">
-              <option value="Terra-616"></option>
-              <option value="Terra-828"></option>
-              <option value="Terra-10005"></option>
-              <option value="Terra-688 (SSU)"></option>
-              <option value="Terra-92131"></option>
-              <option value="Multiverso"></option>
-              <option value="Spider-Verse"></option>
-            </datalist>
-          </div>
-          <div class="space-y-1">
-            <label class="block font-semibold text-slate-300">Collocazione temporale</label>
-            <input id="ctTimelineLabel" type="text" placeholder="es. 2028 o Post-Doomsday" class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white focus:outline-none focus:border-sky-400" />
-          </div>
-        </div>
-
-        <!-- Ordini numerici opzionali & Episodi -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="space-y-1">
-            <label class="block font-semibold text-slate-300">Episodi (opz.)</label>
-            <input id="ctEpisodes" type="text" placeholder="es. 8 ep" class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white focus:outline-none focus:border-sky-400" />
-          </div>
-          <div class="space-y-1">
-            <label class="block font-semibold text-slate-300">Ord. Cronologico</label>
-            <input id="ctTimelineSort" type="number" step="0.01" placeholder="Auto dall'anno" class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white focus:outline-none focus:border-sky-400" />
-          </div>
-          <div class="space-y-1">
-            <label class="block font-semibold text-slate-300">Ord. Uscita</label>
-            <input id="ctReleaseSort" type="number" step="0.01" placeholder="Auto dall'anno" class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white focus:outline-none focus:border-sky-400" />
-          </div>
-        </div>
-
-        <!-- Flag Checkbox -->
-        <div class="flex flex-wrap gap-4 py-1">
-          <label class="inline-flex items-center gap-2 cursor-pointer text-slate-200 font-medium">
-            <input id="ctDoomsday" type="checkbox" class="w-4 h-4 rounded accent-emerald-400" />
-            🔥 Includi in Road to Doomsday
-          </label>
-          <label class="inline-flex items-center gap-2 cursor-pointer text-slate-200 font-medium">
-            <input id="ctWatched" type="checkbox" class="w-4 h-4 rounded accent-sky-400" />
-            ✅ Segna già come visto
-          </label>
-        </div>
-
-        <!-- Sinossi -->
-        <div class="space-y-1">
-          <label class="block font-semibold text-slate-300">Sinossi / Descrizione</label>
-          <textarea id="ctDesc" rows="2" placeholder="Breve descrizione del film o della serie..." class="w-full p-2.5 rounded-xl bg-slate-950/80 border border-white/10 text-white focus:outline-none focus:border-sky-400"></textarea>
-        </div>
-
-        <!-- Voto iniziale & Note -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-start">
-          <div class="space-y-1">
-            <label class="block font-semibold text-slate-300">Voto iniziale</label>
-            <select id="ctRating" class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white focus:outline-none focus:border-sky-400">
-              <option value="0">Nessun voto</option>
-              <option value="1">★ 1 / 5</option>
-              <option value="2">★★ 2 / 5</option>
-              <option value="3">★★★ 3 / 5</option>
-              <option value="4">★★★★ 4 / 5</option>
-              <option value="5">★★★★★ 5 / 5</option>
-            </select>
-          </div>
-          <div class="sm:col-span-2 space-y-1">
-            <label class="block font-semibold text-slate-300">Note personali (opz.)</label>
-            <input id="ctNote" type="text" placeholder="Appunti personali..." class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-white focus:outline-none focus:border-sky-400" />
-          </div>
-        </div>
-
-        <!-- Submit -->
-        <div class="flex justify-end gap-2 pt-2 border-t border-white/10">
-          <button type="button" id="btnCancelTitleModal" class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-slate-300 font-semibold hover:bg-white/10 transition">Annulla</button>
-          <button type="submit" id="btnSaveCustomTitle" class="px-5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-purple-500 text-white font-bold shadow-lg hover:brightness-110 transition">Salva Titolo</button>
-        </div>
-      </form>
-    </div>
   </div>
+  <!-- /TRACKER SHELL -->
 
-  <!-- DATA MANAGEMENT MODAL -->
-  <div id="dataModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
     <div class="glass-panel rounded-2xl max-w-lg w-full p-5 sm:p-6 border border-white/15 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h2 class="font-display text-2xl tracking-wide text-white">Gestione Dati & Backup</h2>
-        <button id="btnCloseDataModal" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10">
+        <h2 class="font-display text-2xl tracking-wide text-white">Impostazioni</h2>
+        <button id="btnCloseSettingsModal" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
-      <p class="text-xs text-slate-400 leading-relaxed">
-        Tutti i tuoi progressi, le valutazioni a stelle e le note personali sono salvati automaticamente nel browser (<code class="text-sky-300">localStorage</code>). Qui puoi esportare o importare un backup JSON per trasferirli su un altro dispositivo.
-      </p>
+      <!-- Account Info -->
+      <div class="flex items-center gap-3 p-3.5 rounded-xl bg-slate-950/70 border border-white/10">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-red-500/30 via-sky-500/30 to-purple-500/30 border border-white/15 flex items-center justify-center text-sm font-extrabold text-sky-300 shrink-0" id="settingsUserInitial">
+          M
+        </div>
+        <div class="min-w-0">
+          <p class="text-[11px] uppercase tracking-wider font-semibold text-slate-400">Account connesso</p>
+          <p id="settingsUsername" class="text-sm font-bold text-white truncate">—</p>
+        </div>
+      </div>
 
-      <!-- Export -->
-      <div class="space-y-2">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Esporta Backup</h3>
-        <div class="flex flex-wrap gap-2">
-          <button id="btnDownloadJson" class="flex-1 py-2.5 px-3 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-semibold hover:bg-sky-500/30 transition">
-            ⬇️ Scarica file .JSON
+      <!-- Progressi & Sessione -->
+      <div class="space-y-2.5">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Gestione Account</h3>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <button id="btnResetProgress" class="flex-1 py-2.5 px-3 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-200 text-xs font-semibold hover:bg-amber-500/25 transition">
+            🔄 Azzera progressi
           </button>
-          <button id="btnCopyJson" class="flex-1 py-2.5 px-3 rounded-xl bg-white/5 border border-white/15 text-slate-200 text-xs font-semibold hover:bg-white/10 transition">
-            📋 Copia JSON
+          <button id="btnLogout" class="flex-1 py-2.5 px-3 rounded-xl bg-white/5 border border-white/15 text-slate-200 text-xs font-semibold hover:bg-white/10 transition">
+            🚪 Esci
           </button>
         </div>
       </div>
 
-      <!-- Import -->
-      <div class="space-y-2">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Importa Backup</h3>
-        <textarea id="importJsonArea" rows="3" placeholder="Incolla qui il testo JSON del tuo backup..." class="w-full p-3 rounded-xl bg-slate-950/80 border border-white/10 text-xs text-slate-200 font-mono focus:outline-none focus:border-sky-400"></textarea>
-        <div class="flex flex-wrap gap-2">
-          <button id="btnImportJsonText" class="flex-1 py-2 px-3 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-semibold hover:bg-emerald-500/30 transition">
-            ✅ Importa dal testo
-          </button>
-          <label class="flex-1 py-2 px-3 rounded-xl bg-white/5 border border-white/15 text-slate-200 text-xs font-semibold hover:bg-white/10 transition text-center cursor-pointer">
-            📂 Carica file .JSON
-            <input id="importJsonFile" type="file" accept=".json,application/json" class="hidden" />
-          </label>
+      <!-- Danger Zone: Elimina Account -->
+      <div class="pt-3 border-t border-white/10 space-y-2.5">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-red-400">Zona Pericolosa</h3>
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          L'eliminazione dell'account è permanente e cancella definitivamente il tuo profilo e tutti i progressi salvati sul database.
+        </p>
+        <button id="btnDeleteAccount" class="w-full py-2.5 px-3 rounded-xl bg-red-500/15 border border-red-500/40 text-red-200 text-xs font-bold hover:bg-red-500/25 transition">
+          🗑️ Elimina account definitivamente
+        </button>
+      </div>
+
+      <!-- Inline confirmation box -->
+      <div id="settingsConfirmBox" class="hidden p-3.5 rounded-xl bg-red-950/60 border border-red-500/40 space-y-2.5">
+        <p id="settingsConfirmMessage" class="text-xs text-red-200 font-medium leading-relaxed"></p>
+        <div class="flex gap-2">
+          <button id="btnSettingsConfirmYes" class="px-3.5 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-500 transition disabled:opacity-50">Conferma</button>
+          <button id="btnSettingsConfirmNo" class="px-3.5 py-1.5 rounded-lg bg-white/10 text-slate-200 text-xs font-semibold hover:bg-white/20 transition">Annulla</button>
         </div>
       </div>
 
-      <!-- PWA Kit for GitHub Pages -->
-      <div class="pt-3 border-t border-white/10 space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300">Kit PWA per GitHub Pages</h3>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30 font-semibold">iOS & Android</span>
-        </div>
-        <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-950/70 border border-white/10">
-          <img id="pwaIconPreview" alt="Anteprima icona PWA" class="w-14 h-14 rounded-2xl border border-white/15 shadow-lg shrink-0" />
-          <div class="text-[11px] text-slate-400 leading-relaxed">
-            L'app genera già icona e manifest in automatico. Per la massima compatibilità su Safari iOS, scarica questi due file e caricali nella tua repo GitHub accanto a <code class="text-slate-200">index.html</code>.
-          </div>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button id="btnDownloadIcon" class="flex-1 py-2 px-3 rounded-xl bg-purple-500/20 border border-purple-400/40 text-purple-200 text-xs font-semibold hover:bg-purple-500/30 transition">
-            🖼️ Scarica apple-touch-icon.png
-          </button>
-          <button id="btnDownloadManifest" class="flex-1 py-2 px-3 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-semibold hover:bg-sky-500/30 transition">
-            📄 Scarica manifest.json
-          </button>
-        </div>
-      </div>
-
-      <!-- Danger Zone / Resets -->
-      <div class="pt-3 border-t border-white/10 space-y-2">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">Ripristino</h3>
-        <div class="flex flex-wrap gap-2">
-          <button id="btnRestoreInitial" class="flex-1 py-2.5 px-3 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-200 text-xs font-semibold hover:bg-amber-500/25 transition">
-            🔄 Ripristina già visti iniziali
-          </button>
-          <button id="btnClearAll" class="flex-1 py-2.5 px-3 rounded-xl bg-red-500/15 border border-red-400/30 text-red-200 text-xs font-semibold hover:bg-red-500/25 transition">
-            🗑️ Svuota tutto
-          </button>
-        </div>
-        <!-- Inline confirmation box -->
-        <div id="confirmBox" class="hidden p-3 rounded-xl bg-red-950/60 border border-red-500/40 space-y-2">
-          <p id="confirmMessage" class="text-xs text-red-200 font-medium"></p>
-          <div class="flex gap-2">
-            <button id="btnConfirmYes" class="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-500">Conferma</button>
-            <button id="btnConfirmNo" class="px-3 py-1.5 rounded-lg bg-white/10 text-slate-200 text-xs font-semibold hover:bg-white/20">Annulla</button>
-          </div>
-        </div>
+      <!-- Version Footer -->
+      <div class="pt-3 border-t border-white/10 text-center text-[11px] text-slate-500">
+        Marvel Multiverse Tracker <span data-app-version></span>
       </div>
     </div>
   </div>
@@ -407,7 +352,8 @@
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 border border-white/15 text-xs font-semibold text-white shadow-xl opacity-0 pointer-events-none transition-all duration-300 translate-y-3"></div>
 
-
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
 </body>

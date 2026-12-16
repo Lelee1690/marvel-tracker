@@ -1,9 +1,21 @@
+/*************************************************************************
+ * 1. STATO APPLICAZIONE & PREFERENZE VISIVE LOCALI
+ *************************************************************************/
+const APP_VERSION = '0.1.0';
+const UI_PREFS_STORAGE_KEY = 'marvel_multiverse_ui_prefs_v1';
+
+let authState = {
+    user: null,
+    username: '',
+    mode: 'login',       // 'login' | 'register'
+    busy: false
+};
+
 let userState = {
-    watched: {},      // { [id]: true }
-    ratings: {},      // { [id]: 1..5 }
-    notes: {},        // { [id]: "string" }
-    collapsed: {},    // { [sectionId]: true }
-    customTitles: []  // Array di titoli aggiunti dall'utente
+    watched: {},         // { [id]: true }      -> Supabase user_progress
+    ratings: {},         // { [id]: 1..5 }      -> Supabase user_progress
+    notes: {},           // { [id]: "string" }  -> Supabase user_progress
+    collapsed: {}        // { [sectionId]: true } -> localStorage (solo UI)
 };
 
 let uiState = {
@@ -12,50 +24,56 @@ let uiState = {
     format: 'all',          // 'all' | 'M' | 'S' | 'SP' | 'A'
     status: 'all',          // 'all' | 'watched' | 'unwatched'
     doomsdayOnly: false,
-    customOnly: false,
     expandedItems: {},      // { [id]: true }
-    confirmDeleteId: null,
-    pendingConfirm: null
+    pendingConfirm: null    // 'reset-progress' | 'delete-account' | null
 };
 
-function getAllTitles() {
-    return [...CATALOG, ...(userState.customTitles || [])];
+const noteSaveTimers = new Map();
+
+function loadVisualPrefs() {
+    try {
+        const raw = localStorage.getItem(UI_PREFS_STORAGE_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            userState.collapsed = parsed.collapsed || {};
+            return;
+        }
+        // Migrazione silenziosa del solo stato "collapsed" da eventuale vecchio storage
+        if (typeof STORAGE_KEY !== 'undefined') {
+            const legacyRaw = localStorage.getItem(STORAGE_KEY);
+            if (legacyRaw) {
+                const legacy = JSON.parse(legacyRaw);
+                userState.collapsed = legacy.collapsed || {};
+                saveVisualPrefs();
+            }
+        }
+    } catch (e) {
+        userState.collapsed = {};
+    }
 }
 
-function loadState() {
+function saveVisualPrefs() {
     try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-        const parsed = JSON.parse(raw);
-        userState.watched = parsed.watched || {};
-        userState.ratings = parsed.ratings || {};
-        userState.notes = parsed.notes || {};
-        userState.collapsed = parsed.collapsed || {};
-        userState.customTitles = Array.isArray(parsed.customTitles) ? parsed.customTitles : [];
-    } else {
-        // Primo avvio: pre-compila i titoli già visti
-        INITIAL_WATCHED_IDS.forEach(id => { userState.watched[id] = true; });
-        saveState();
-    }
+        localStorage.setItem(
+            UI_PREFS_STORAGE_KEY,
+            JSON.stringify({ collapsed: userState.collapsed })
+        );
     } catch (e) {
-    INITIAL_WATCHED_IDS.forEach(id => { userState.watched[id] = true; });
+        // Ignora errori localStorage
     }
 }
 
-function saveState() {
-    try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(userState));
-    } catch (e) {
-    showToast('Errore nel salvataggio locale');
-    }
+function resetInMemoryProgress() {
+    cancelPendingNoteSaves();
+    userState.watched = {};
+    userState.ratings = {};
+    userState.notes = {};
+    uiState.expandedItems = {};
 }
 
 /*************************************************************************
- * 3B. GENERAZIONE ICONA PWA & MANIFEST DINAMICO
+ * 2. GENERAZIONE ICONA PWA & MANIFEST DINAMICO
  *************************************************************************/
-let generatedIcon512 = '';
-let generatedIcon180 = '';
-
 function drawPwaIcon(size) {
     const canvas = document.createElement('canvas');
     canvas.width = size;
@@ -134,37 +152,303 @@ function drawPwaIcon(size) {
 
 function initPwaAssets() {
     try {
-    generatedIcon512 = drawPwaIcon(512);
-    generatedIcon180 = drawPwaIcon(180);
+        const icon512 = drawPwaIcon(512);
+        const icon180 = drawPwaIcon(180);
 
-    const appleLink = document.getElementById('appleTouchIcon');
-    const pngLink = document.getElementById('pngIcon');
-    const previewImg = document.getElementById('pwaIconPreview');
-    if (appleLink) appleLink.href = generatedIcon180;
-    if (pngLink) pngLink.href = generatedIcon512;
-    if (previewImg) previewImg.src = generatedIcon180;
+        const appleLink = document.getElementById('appleTouchIcon');
+        const pngLink = document.getElementById('pngIcon');
+        if (appleLink) appleLink.href = icon180;
+        if (pngLink) pngLink.href = icon512;
 
-    // Manifest dinamico via Blob URL (funziona subito zero-config)
-    const manifestObj = {
-        name: 'Marvel Multiverse Tracker',
-        short_name: 'Marvel Tracker',
-        description: 'La checklist completa del Multiverso Marvel aggiornata al 2026.',
-        start_url: './',
-        display: 'standalone',
-        background_color: '#0b0c14',
-        theme_color: '#0b0c14',
-        icons: [
-        { src: generatedIcon180, sizes: '180x180', type: 'image/png' },
-        { src: generatedIcon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-        ]
-    };
-    const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-    const manifestUrl = URL.createObjectURL(blob);
-    const manifestLink = document.getElementById('pwaManifest');
-    if (manifestLink) manifestLink.href = manifestUrl;
+        const manifestObj = {
+            name: 'Marvel Multiverse Tracker',
+            short_name: 'Marvel Tracker',
+            description: 'La checklist completa del Multiverso Marvel aggiornata al 2026.',
+            start_url: './',
+            display: 'standalone',
+            background_color: '#0b0c14',
+            theme_color: '#0b0c14',
+            icons: [
+                { src: icon180, sizes: '180x180', type: 'image/png' },
+                { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+            ]
+        };
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(blob);
+        const manifestLink = document.getElementById('pwaManifest');
+        if (manifestLink) manifestLink.href = manifestUrl;
     } catch (e) {
-    // Fallback silenzioso su SVG inline
+        // Fallback silenzioso su SVG inline
     }
+}
+
+/*************************************************************************
+ * 3. SUPABASE AUTH & SINCRONIZZAZIONE DATABASE
+ *************************************************************************/
+function usernameToSyntheticEmail(username) {
+    const bytes = new TextEncoder().encode(username);
+    const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+    return `${hex}@marveltracker.local`;
+}
+
+function validateAuthInput(username, password, mode, inviteCode = '') {
+    if (!username || username.length < 2) {
+        return 'Inserisci un username di almeno 2 caratteri.';
+    }
+    const byteLength = new TextEncoder().encode(username).length;
+    if (byteLength > 32) {
+        return 'L\'username è troppo lungo (massimo 30 caratteri).';
+    }
+    if (!password || password.length < 6) {
+        return 'La password deve contenere almeno 6 caratteri.';
+    }
+    if (mode === 'register' && !inviteCode) {
+        return 'Inserisci il codice invito per completare la registrazione.';
+    }
+    return null;
+}
+
+function mapSupabaseAuthError(error, mode) {
+    if (!error) return 'Si è verificato un errore inatteso.';
+    const msg = (error.message || '').toLowerCase();
+    const code = (error.code || '').toLowerCase();
+
+    if (
+        msg.includes('codice invito non valido') ||
+        (mode === 'register' &&
+            (msg.includes('database error saving new user') || code === 'unexpected_failure'))
+    ) {
+        return 'Codice invito non valido.';
+    }
+    if (
+        code === 'user_already_exists' ||
+        code === 'email_exists' ||
+        msg.includes('already registered') ||
+        msg.includes('already exists')
+    ) {
+        return 'Questo username è già in uso. Scegline un altro oppure accedi.';
+    }
+    if (
+        code === 'invalid_credentials' ||
+        msg.includes('invalid login credentials')
+    ) {
+        return 'Username o password non corretti (ricorda che l\'username distingue maiuscole e minuscole).';
+    }
+    if (msg.includes('email not confirmed')) {
+        return 'Account non confermato: disattiva "Confirm email" nelle impostazioni Auth di Supabase.';
+    }
+    if (msg.includes('password') && msg.includes('6')) {
+        return 'La password deve contenere almeno 6 caratteri.';
+    }
+    if (msg.includes('rate limit') || code === 'over_request_rate_limit') {
+        return 'Troppi tentativi ravvicinati. Attendi qualche istante e riprova.';
+    }
+    return mode === 'register'
+        ? `Impossibile completare la registrazione: ${error.message}`
+        : `Impossibile effettuare l'accesso: ${error.message}`;
+}
+
+function setAuthError(msg) {
+    const box = document.getElementById('authErrorBox');
+    if (!msg) {
+        box.textContent = '';
+        box.classList.add('hidden');
+        return;
+    }
+    box.textContent = msg;
+    box.classList.remove('hidden');
+}
+
+function updateAuthUI() {
+    const isRegister = authState.mode === 'register';
+    document.querySelectorAll('.auth-tab-btn').forEach(btn => {
+        const active = btn.dataset.authTab === authState.mode;
+        btn.className = `auth-tab-btn py-2 rounded-lg text-xs font-bold transition ${
+            active ? 'bg-sky-500 text-slate-950 shadow' : 'text-slate-400 hover:text-white'
+        }`;
+    });
+
+    const submitBtn = document.getElementById('btnAuthSubmit');
+    const passwordInput = document.getElementById('authPassword');
+    const inviteCodeGroup = document.getElementById('authInviteCodeGroup');
+    const inviteCodeInput = document.getElementById('authInviteCode');
+    const configWarning = document.getElementById('authConfigWarning');
+
+    passwordInput.autocomplete = isRegister ? 'new-password' : 'current-password';
+    if (inviteCodeGroup) inviteCodeGroup.classList.toggle('hidden', !isRegister);
+    if (inviteCodeInput) inviteCodeInput.required = isRegister;
+
+    if (!supabaseClient) {
+        configWarning.classList.remove('hidden');
+        submitBtn.disabled = true;
+        submitBtn.textContent = isRegister ? 'Crea account' : 'Accedi';
+        return;
+    }
+
+    configWarning.classList.add('hidden');
+    submitBtn.disabled = authState.busy;
+    if (authState.busy) {
+        submitBtn.textContent = isRegister ? 'Creazione account...' : 'Accesso in corso...';
+    } else {
+        submitBtn.textContent = isRegister ? 'Crea account' : 'Accedi';
+    }
+}
+
+function showLoadingView() {
+    document.getElementById('authLoadingView').classList.remove('hidden');
+    document.getElementById('authView').classList.add('hidden');
+    document.getElementById('trackerShell').classList.add('hidden');
+}
+
+function showAuthView() {
+    document.getElementById('authLoadingView').classList.add('hidden');
+    document.getElementById('trackerShell').classList.add('hidden');
+    document.getElementById('authView').classList.remove('hidden');
+    updateAuthUI();
+}
+
+function showTrackerView() {
+    document.getElementById('authLoadingView').classList.add('hidden');
+    document.getElementById('authView').classList.add('hidden');
+    document.getElementById('trackerShell').classList.remove('hidden');
+}
+
+function updateSettingsAccountDisplay() {
+    const nameEl = document.getElementById('settingsUsername');
+    const initEl = document.getElementById('settingsUserInitial');
+    const displayName = authState.username || 'Utente';
+    if (nameEl) nameEl.textContent = displayName;
+    if (initEl) initEl.textContent = displayName.charAt(0).toUpperCase() || 'M';
+}
+
+async function enterAuthenticatedApp(user, knownUsername = null) {
+    authState.user = user;
+    resetInMemoryProgress();
+    loadVisualPrefs();
+
+    const [profileRes, progressRes] = await Promise.all([
+        supabaseClient
+            .from('profiles')
+            .select('username')
+            .eq('id', user.id)
+            .maybeSingle(),
+        supabaseClient
+            .from('user_progress')
+            .select('item_id, watched, rating, note')
+            .eq('user_id', user.id)
+    ]);
+
+    if (profileRes.error) {
+        console.error('Errore caricamento profilo:', profileRes.error);
+    }
+
+    const resolvedUsername =
+        profileRes.data?.username ||
+        knownUsername ||
+        user.user_metadata?.username ||
+        'Utente';
+    authState.username = resolvedUsername;
+
+    // Se il profilo non esiste ancora in tabella (es. account creato prima), prova a inserirlo
+    if (!profileRes.data && !profileRes.error && resolvedUsername !== 'Utente') {
+        await supabaseClient
+            .from('profiles')
+            .upsert({ id: user.id, username: resolvedUsername }, { onConflict: 'id' });
+    }
+
+    if (progressRes.error) {
+        console.error('Errore caricamento progressi:', progressRes.error);
+        showToast('Errore nel caricamento dei progressi dal database');
+    } else if (Array.isArray(progressRes.data)) {
+        for (const row of progressRes.data) {
+            const id = String(row.item_id);
+            if (row.watched) userState.watched[id] = true;
+            if (Number(row.rating) > 0) userState.ratings[id] = Number(row.rating);
+            if (row.note) userState.notes[id] = row.note;
+        }
+    }
+
+    updateSettingsAccountDisplay();
+    showTrackerView();
+    render();
+}
+
+async function syncItemProgress(itemId) {
+    if (!supabaseClient || !authState.user) return;
+    const id = String(itemId);
+    const watched = Boolean(userState.watched[id]);
+    const rating = Number(userState.ratings[id]) || 0;
+    const note = userState.notes[id] || '';
+
+    if (!watched && rating === 0 && note.trim() === '') {
+        const { error } = await supabaseClient
+            .from('user_progress')
+            .delete()
+            .eq('user_id', authState.user.id)
+            .eq('item_id', id);
+        if (error) {
+            console.error('Errore rimozione progresso:', error);
+            showToast('Errore nel salvataggio su database');
+        }
+        return;
+    }
+
+    const { error } = await supabaseClient
+        .from('user_progress')
+        .upsert(
+            {
+                user_id: authState.user.id,
+                item_id: id,
+                watched,
+                rating,
+                note
+            },
+            { onConflict: 'user_id,item_id' }
+        );
+
+    if (error) {
+        console.error('Errore salvataggio progresso:', error);
+        showToast('Errore nel salvataggio su database');
+    }
+}
+
+function scheduleNoteSync(itemId) {
+    const id = String(itemId);
+    if (noteSaveTimers.has(id)) {
+        clearTimeout(noteSaveTimers.get(id));
+    }
+    const timer = setTimeout(() => {
+        noteSaveTimers.delete(id);
+        syncItemProgress(id);
+    }, 500);
+    noteSaveTimers.set(id, timer);
+}
+
+async function flushNoteSync(itemId) {
+    const id = String(itemId);
+    if (noteSaveTimers.has(id)) {
+        clearTimeout(noteSaveTimers.get(id));
+        noteSaveTimers.delete(id);
+        await syncItemProgress(id);
+    }
+}
+
+async function flushAllPendingNoteSaves() {
+    const pendingIds = Array.from(noteSaveTimers.keys());
+    for (const id of pendingIds) {
+        clearTimeout(noteSaveTimers.get(id));
+        noteSaveTimers.delete(id);
+    }
+    if (pendingIds.length > 0) {
+        await Promise.all(pendingIds.map(id => syncItemProgress(id)));
+    }
+}
+
+function cancelPendingNoteSaves() {
+    for (const timer of noteSaveTimers.values()) {
+        clearTimeout(timer);
+    }
+    noteSaveTimers.clear();
 }
 
 /*************************************************************************
@@ -194,26 +478,25 @@ function showToast(msg) {
     el.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
-    el.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
-    }, 2400);
+        el.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+    }, 2600);
 }
 
 /*************************************************************************
  * 5. CALCOLO STATISTICHE GLOBALI & FILTRAGGIO
  *************************************************************************/
 function updateGlobalStats() {
-    const all = getAllTitles();
-    const total = all.length;
+    const total = CATALOG.length;
     let watchedCount = 0;
     let totalMins = 0;
     let watchedMins = 0;
 
-    for (const item of all) {
-    totalMins += (Number(item.duration) || 0);
-    if (userState.watched[item.id]) {
-        watchedCount++;
-        watchedMins += (Number(item.duration) || 0);
-    }
+    for (const item of CATALOG) {
+        totalMins += (Number(item.duration) || 0);
+        if (userState.watched[item.id]) {
+            watchedCount++;
+            watchedMins += (Number(item.duration) || 0);
+        }
     }
 
     const pct = total ? Math.round((watchedCount / total) * 100) : 0;
@@ -228,19 +511,18 @@ function updateGlobalStats() {
 
 function getFilteredItems() {
     const q = uiState.search.trim().toLowerCase();
-    return getAllTitles().filter(item => {
-    if (uiState.doomsdayOnly && !item.isDoomsdayKey) return false;
-    if (uiState.customOnly && !item.isCustom) return false;
-    if (uiState.format !== 'all' && item.type !== uiState.format) return false;
-    const isW = !!userState.watched[item.id];
-    if (uiState.status === 'watched' && !isW) return false;
-    if (uiState.status === 'unwatched' && isW) return false;
+    return CATALOG.filter(item => {
+        if (uiState.doomsdayOnly && !item.isDoomsdayKey) return false;
+        if (uiState.format !== 'all' && item.type !== uiState.format) return false;
+        const isW = !!userState.watched[item.id];
+        if (uiState.status === 'watched' && !isW) return false;
+        if (uiState.status === 'unwatched' && isW) return false;
 
-    if (q) {
-        const hay = `${item.title} ${item.year} ${item.universe} ${item.timelineLabel} ${item.desc} ${item.subPhase || ''}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-    }
-    return true;
+        if (q) {
+            const hay = `${item.title} ${item.year} ${item.universe} ${item.timelineLabel} ${item.desc} ${item.subPhase || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+        }
+        return true;
     });
 }
 
@@ -254,7 +536,6 @@ function renderItemRow(item, accentColor) {
     const note = userState.notes[item.id] || '';
     const fmt = FORMAT_META[item.type] || FORMAT_META.M;
     const durText = item.episodes ? `${item.episodes} • ~${formatMinutes(item.duration)}` : formatMinutes(item.duration);
-    const isConfirmingDel = uiState.confirmDeleteId === String(item.id);
 
     const starsHtml = [1, 2, 3, 4, 5].map(n => `
     <button type="button" data-action="rate" data-id="${item.id}" data-star="${n}" class="star-btn text-lg leading-none ${n <= rating ? 'text-amber-400' : 'text-slate-600 hover:text-amber-300'}" aria-label="${n} stelle">★</button>
@@ -282,7 +563,6 @@ function renderItemRow(item, accentColor) {
             </span>
             <span class="text-xs font-medium text-slate-400">(${item.year})</span>
             ${item.isDoomsdayKey ? `<span class="doomsday-badge px-1.5 py-0.5 rounded-md text-[10px] font-extrabold tracking-wide uppercase">🔥 Doomsday</span>` : ''}
-            ${item.isCustom ? `<span class="custom-badge px-1.5 py-0.5 rounded-md text-[10px] font-extrabold tracking-wide uppercase">✨ Custom</span>` : ''}
             </div>
 
             <!-- Meta badges -->
@@ -325,25 +605,6 @@ function renderItemRow(item, accentColor) {
                 class="w-full p-2.5 rounded-lg bg-slate-950/70 border border-white/10 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-sky-400/60 transition"
             >${note.replace(/</g, '&lt;')}</textarea>
             </div>
-            ${item.isCustom ? `
-            <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-white/10">
-                <button type="button" data-action="edit-custom" data-id="${item.id}" class="px-3 py-1.5 rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-semibold hover:bg-sky-500/25 transition">
-                ✏️ Modifica
-                </button>
-                ${isConfirmingDel ? `
-                <button type="button" data-action="confirm-delete-custom" data-id="${item.id}" class="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-500 transition">
-                    ⚠️ Conferma eliminazione
-                </button>
-                <button type="button" data-action="cancel-delete-custom" class="px-2.5 py-1.5 rounded-lg bg-white/10 text-slate-300 text-xs font-semibold hover:bg-white/20 transition">
-                    Annulla
-                </button>
-                ` : `
-                <button type="button" data-action="ask-delete-custom" data-id="${item.id}" class="px-3 py-1.5 rounded-lg bg-red-500/15 border border-red-400/30 text-red-300 text-xs font-semibold hover:bg-red-500/25 transition">
-                    🗑️ Elimina
-                </button>
-                `}
-            </div>
-            ` : ''}
         </div>
         ` : ''}
     </div>
@@ -352,83 +613,80 @@ function renderItemRow(item, accentColor) {
 
 function renderCategoryView(items) {
     let html = '';
-    const allTitles = getAllTitles();
     for (const sec of SECTIONS) {
-    const secItems = items.filter(i => i.section === sec.id);
-    if (secItems.length === 0) continue;
+        const secItems = items.filter(i => i.section === sec.id);
+        if (secItems.length === 0) continue;
 
-    // Calculate section progress over ALL items (catalog + custom) in this section
-    const allSecItems = allTitles.filter(i => i.section === sec.id);
-    const watchedInSec = allSecItems.filter(i => userState.watched[i.id]).length;
-    const pct = Math.round((watchedInSec / allSecItems.length) * 100);
-    const isCollapsed = !!userState.collapsed[sec.id];
+        const allSecItems = CATALOG.filter(i => i.section === sec.id);
+        const watchedInSec = allSecItems.filter(i => userState.watched[i.id]).length;
+        const pct = Math.round((watchedInSec / allSecItems.length) * 100);
+        const isCollapsed = !!userState.collapsed[sec.id];
 
-    // Group by subPhase if present
-    let bodyHtml = '';
-    if (!isCollapsed) {
-        let currentPhase = null;
-        for (const item of secItems) {
-        if (item.subPhase && item.subPhase !== currentPhase) {
-            currentPhase = item.subPhase;
-            bodyHtml += `
-            <div class="pt-3 pb-1 px-1 flex items-center gap-2">
-                <span class="text-[11px] font-extrabold uppercase tracking-widest" style="color: ${sec.color}">${currentPhase}</span>
-                <div class="h-px flex-1 bg-white/10"></div>
-            </div>
-            `;
+        let bodyHtml = '';
+        if (!isCollapsed) {
+            let currentPhase = null;
+            for (const item of secItems) {
+                if (item.subPhase && item.subPhase !== currentPhase) {
+                    currentPhase = item.subPhase;
+                    bodyHtml += `
+                    <div class="pt-3 pb-1 px-1 flex items-center gap-2">
+                        <span class="text-[11px] font-extrabold uppercase tracking-widest" style="color: ${sec.color}">${currentPhase}</span>
+                        <div class="h-px flex-1 bg-white/10"></div>
+                    </div>
+                    `;
+                }
+                bodyHtml += renderItemRow(item, sec.color);
+            }
         }
-        bodyHtml += renderItemRow(item, sec.color);
-        }
-    }
 
-    html += `
-        <section class="glass-panel rounded-2xl overflow-hidden" style="border-top: 2px solid ${sec.color}">
-        <button type="button" data-action="toggle-section" data-section="${sec.id}" class="w-full text-left p-4 flex items-center justify-between gap-3 hover:bg-white/[0.03] transition">
-            <div class="min-w-0">
-            <div class="flex items-center gap-2">
-                <h2 class="font-display text-2xl sm:text-3xl tracking-wide text-white leading-none">${sec.title}</h2>
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold" style="background:${sec.badgeBg}; color:${sec.color}">
-                ${watchedInSec}/${allSecItems.length}
-                </span>
-            </div>
-            <p class="text-xs text-slate-400 mt-0.5">${sec.subtitle}</p>
-            </div>
-            <div class="flex items-center gap-3 shrink-0">
-            <span class="text-xs font-bold text-slate-300 hidden sm:inline">${pct}%</span>
-            <svg class="w-5 h-5 text-slate-400 transition-transform duration-200 ${isCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-            </svg>
-            </div>
-        </button>
+        html += `
+            <section class="glass-panel rounded-2xl overflow-hidden" style="border-top: 2px solid ${sec.color}">
+            <button type="button" data-action="toggle-section" data-section="${sec.id}" class="w-full text-left p-4 flex items-center justify-between gap-3 hover:bg-white/[0.03] transition">
+                <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                    <h2 class="font-display text-2xl sm:text-3xl tracking-wide text-white leading-none">${sec.title}</h2>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold" style="background:${sec.badgeBg}; color:${sec.color}">
+                    ${watchedInSec}/${allSecItems.length}
+                    </span>
+                </div>
+                <p class="text-xs text-slate-400 mt-0.5">${sec.subtitle}</p>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                <span class="text-xs font-bold text-slate-300 hidden sm:inline">${pct}%</span>
+                <svg class="w-5 h-5 text-slate-400 transition-transform duration-200 ${isCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+                </div>
+            </button>
 
-        <!-- Section Progress Bar -->
-        <div class="px-4 pb-3">
-            <div class="w-full h-1.5 rounded-full bg-slate-800/80 overflow-hidden">
-            <div class="h-full rounded-full transition-all duration-500" style="width:${pct}%; background-color:${sec.color}"></div>
+            <!-- Section Progress Bar -->
+            <div class="px-4 pb-3">
+                <div class="w-full h-1.5 rounded-full bg-slate-800/80 overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-500" style="width:${pct}%; background-color:${sec.color}"></div>
+                </div>
             </div>
-        </div>
 
-        ${!isCollapsed ? `<div class="px-3 pb-3 space-y-2">${bodyHtml}</div>` : ''}
-        </section>
-    `;
+            ${!isCollapsed ? `<div class="px-3 pb-3 space-y-2">${bodyHtml}</div>` : ''}
+            </section>
+        `;
     }
     return html;
 }
 
 function renderFlatSortedView(items, mode) {
     const sorted = [...items].sort((a, b) => {
-    if (mode === 'timeline') return a.timelineSort - b.timelineSort;
-    return a.releaseSort - b.releaseSort;
+        if (mode === 'timeline') return a.timelineSort - b.timelineSort;
+        return a.releaseSort - b.releaseSort;
     });
 
     const title = mode === 'timeline' ? 'Ordine Cronologico (Timeline)' : 'Ordine di Uscita (1986 — 2027)';
     const sub = mode === 'timeline'
-    ? 'Ordinato per epoca in-universe: prima la Sacra Linea Temporale MCU, poi gli universi paralleli.'
-    : 'Tutti i 162 prodotti Marvel in ordine cronologico di distribuzione originale.';
+        ? 'Ordinato per epoca in-universe: prima la Sacra Linea Temporale MCU, poi gli universi paralleli.'
+        : 'Tutti i 162 prodotti Marvel in ordine cronologico di distribuzione originale.';
 
     const rows = sorted.map(item => {
-    const sec = getSectionMeta(item.section);
-    return renderItemRow(item, sec.color);
+        const sec = getSectionMeta(item.section);
+        return renderItemRow(item, sec.color);
     }).join('');
 
     return `
@@ -443,50 +701,36 @@ function renderFlatSortedView(items, mode) {
 }
 
 function updateFilterUI() {
-    // View mode buttons
     document.querySelectorAll('.view-btn').forEach(btn => {
-    const active = btn.dataset.view === uiState.viewMode;
-    btn.className = `view-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-        active ? 'bg-sky-500 text-slate-950 shadow' : 'text-slate-400 hover:text-white'
-    }`;
+        const active = btn.dataset.view === uiState.viewMode;
+        btn.className = `view-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+            active ? 'bg-sky-500 text-slate-950 shadow' : 'text-slate-400 hover:text-white'
+        }`;
     });
 
-    // Doomsday filter
     const ddBtn = document.getElementById('btnDoomsdayFilter');
     if (uiState.doomsdayOnly) {
-    ddBtn.className = 'shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5 bg-emerald-500 text-slate-950 border-emerald-400 shadow-lg shadow-emerald-500/25';
+        ddBtn.className = 'shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5 bg-emerald-500 text-slate-950 border-emerald-400 shadow-lg shadow-emerald-500/25';
     } else {
-    ddBtn.className = 'shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5 bg-emerald-500/10 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/20';
+        ddBtn.className = 'shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5 bg-emerald-500/10 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/20';
     }
 
-    // Custom filter
-    const custBtn = document.getElementById('btnCustomFilter');
-    if (uiState.customOnly) {
-    custBtn.className = 'shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5 bg-purple-500 text-white border-purple-400 shadow-lg shadow-purple-500/25';
-    } else {
-    custBtn.className = 'shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5 bg-purple-500/10 text-purple-300 border-purple-500/30 hover:bg-purple-500/20';
-    }
-
-    // Status pills
     document.querySelectorAll('.status-pill').forEach(btn => {
-    const active = btn.dataset.status === uiState.status;
-    btn.className = `status-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
-        active ? 'bg-white text-slate-950 border-white' : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'
-    }`;
+        const active = btn.dataset.status === uiState.status;
+        btn.className = `status-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
+            active ? 'bg-white text-slate-950 border-white' : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'
+        }`;
     });
 
-    // Format pills
     document.querySelectorAll('.format-pill').forEach(btn => {
-    const active = btn.dataset.format === uiState.format;
-    btn.className = `format-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
-        active ? 'bg-sky-400 text-slate-950 border-sky-400' : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'
-    }`;
+        const active = btn.dataset.format === uiState.format;
+        btn.className = `format-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
+            active ? 'bg-sky-400 text-slate-950 border-sky-400' : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'
+        }`;
     });
 
-    // Clear search button
     document.getElementById('clearSearchBtn').classList.toggle('hidden', !uiState.search);
 
-    // Expand/Collapse All label
     const allCollapsed = SECTIONS.every(s => userState.collapsed[s.id]);
     document.getElementById('labelExpandAll').textContent = allCollapsed ? 'Espandi' : 'Comprimi';
 }
@@ -500,21 +744,127 @@ function render() {
     const empty = document.getElementById('emptyState');
 
     if (items.length === 0) {
-    container.innerHTML = '';
-    empty.classList.remove('hidden');
-    return;
+        container.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
     }
 
     empty.classList.add('hidden');
     if (uiState.viewMode === 'category') {
-    container.innerHTML = renderCategoryView(items);
+        container.innerHTML = renderCategoryView(items);
     } else {
-    container.innerHTML = renderFlatSortedView(items, uiState.viewMode);
+        container.innerHTML = renderFlatSortedView(items, uiState.viewMode);
     }
 }
 
 /*************************************************************************
- * 7. EVENT LISTENERS (DELEGATION + CONTROLLI)
+ * 7. EVENT LISTENERS: AUTENTICAZIONE
+ *************************************************************************/
+document.querySelectorAll('.auth-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        if (authState.busy) return;
+        authState.mode = btn.dataset.authTab;
+        setAuthError('');
+        updateAuthUI();
+    });
+});
+
+document.getElementById('authForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!supabaseClient || authState.busy) return;
+
+    const usernameInput = document.getElementById('authUsername');
+    const passwordInput = document.getElementById('authPassword');
+    const inviteCodeInput = document.getElementById('authInviteCode');
+    const rememberInput = document.getElementById('authRememberMe');
+
+    const username = usernameInput.value.trim();
+    const password = passwordInput.value;
+    const inviteCode = inviteCodeInput ? inviteCodeInput.value.trim() : '';
+    const rememberMe = rememberInput.checked;
+
+    const validationError = validateAuthInput(username, password, authState.mode, inviteCode);
+    if (validationError) {
+        setAuthError(validationError);
+        return;
+    }
+
+    setAuthError('');
+    authState.busy = true;
+    updateAuthUI();
+
+    const syntheticEmail = usernameToSyntheticEmail(username);
+    setAuthRememberMe(rememberMe);
+
+    try {
+        if (authState.mode === 'register') {
+            const { data, error } = await supabaseClient.auth.signUp({
+                email: syntheticEmail,
+                password,
+                options: {
+                    data: { username, invite_code: inviteCode }
+                }
+            });
+
+            if (error) {
+                setAuthError(mapSupabaseAuthError(error, 'register'));
+                return;
+            }
+
+            // Con protezione enumerazione attiva, un utente già esistente restituisce identities vuoto
+            if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+                setAuthError('Questo username è già in uso. Scegline un altro oppure accedi.');
+                return;
+            }
+
+            if (!data.session || !data.user) {
+                setAuthError('Account creato, ma è attiva la conferma email su Supabase: disattiva "Confirm email" in Authentication → Providers → Email.');
+                return;
+            }
+
+            const { error: profileError } = await supabaseClient
+                .from('profiles')
+                .insert({ id: data.user.id, username });
+
+            if (profileError) {
+                if (profileError.code === '23505') {
+                    await supabaseClient.auth.signOut();
+                    setAuthError('Questo username è già in uso. Scegline un altro oppure accedi.');
+                    return;
+                }
+                console.error('Errore creazione profilo:', profileError);
+            }
+
+            passwordInput.value = '';
+            if (inviteCodeInput) inviteCodeInput.value = '';
+            await enterAuthenticatedApp(data.user, username);
+            showToast(`Benvenuto, ${username}!`);
+        } else {
+            const { data, error } = await supabaseClient.auth.signInWithPassword({
+                email: syntheticEmail,
+                password
+            });
+
+            if (error) {
+                setAuthError(mapSupabaseAuthError(error, 'login'));
+                return;
+            }
+
+            passwordInput.value = '';
+            await enterAuthenticatedApp(data.user, username);
+            showToast(`Bentornato, ${authState.username}!`);
+        }
+    } catch (err) {
+        console.error('Errore auth:', err);
+        setAuthError('Errore di connessione. Riprova tra qualche secondo.');
+    } finally {
+        authState.busy = false;
+        updateAuthUI();
+    }
+});
+
+/*************************************************************************
+ * 8. EVENT LISTENERS: CHECKLIST & FILTRI
  *************************************************************************/
 document.getElementById('appContent').addEventListener('click', (e) => {
     const target = e.target.closest('[data-action]');
@@ -522,65 +872,59 @@ document.getElementById('appContent').addEventListener('click', (e) => {
     const action = target.dataset.action;
 
     if (action === 'toggle-section') {
-    const secId = target.dataset.section;
-    userState.collapsed[secId] = !userState.collapsed[secId];
-    saveState();
-    render();
+        const secId = target.dataset.section;
+        userState.collapsed[secId] = !userState.collapsed[secId];
+        saveVisualPrefs();
+        render();
     } else if (action === 'toggle-detail') {
-    const id = target.dataset.id;
-    uiState.expandedItems[id] = !uiState.expandedItems[id];
-    if (!uiState.expandedItems[id] && uiState.confirmDeleteId === id) {
-        uiState.confirmDeleteId = null;
-    }
-    render();
+        const id = target.dataset.id;
+        uiState.expandedItems[id] = !uiState.expandedItems[id];
+        render();
     } else if (action === 'rate') {
-    const id = target.dataset.id;
-    const star = Number(target.dataset.star);
-    userState.ratings[id] = userState.ratings[id] === star ? 0 : star;
-    saveState();
-    render();
-    } else if (action === 'edit-custom') {
-    openTitleModal(target.dataset.id);
-    } else if (action === 'ask-delete-custom') {
-    uiState.confirmDeleteId = target.dataset.id;
-    render();
-    } else if (action === 'cancel-delete-custom') {
-    uiState.confirmDeleteId = null;
-    render();
-    } else if (action === 'confirm-delete-custom') {
-    const id = target.dataset.id;
-    userState.customTitles = userState.customTitles.filter(t => String(t.id) !== String(id));
-    delete userState.watched[id];
-    delete userState.ratings[id];
-    delete userState.notes[id];
-    delete uiState.expandedItems[id];
-    uiState.confirmDeleteId = null;
-    saveState();
-    render();
-    showToast('Titolo personalizzato eliminato');
+        const id = target.dataset.id;
+        const star = Number(target.dataset.star);
+        const nextRating = userState.ratings[id] === star ? 0 : star;
+        if (nextRating === 0) {
+            delete userState.ratings[id];
+        } else {
+            userState.ratings[id] = nextRating;
+        }
+        render();
+        syncItemProgress(id);
     }
 });
 
 document.getElementById('appContent').addEventListener('change', (e) => {
     const target = e.target;
     if (target.dataset.action === 'toggle-watch') {
-    const id = target.dataset.id;
-    if (target.checked) {
-        userState.watched[id] = true;
-    } else {
-        delete userState.watched[id];
-    }
-    saveState();
-    render();
+        const id = target.dataset.id;
+        if (target.checked) {
+            userState.watched[id] = true;
+        } else {
+            delete userState.watched[id];
+        }
+        render();
+        syncItemProgress(id);
     }
 });
 
 document.getElementById('appContent').addEventListener('input', (e) => {
     const target = e.target;
     if (target.dataset.action === 'edit-note') {
-    const id = target.dataset.id;
-    userState.notes[id] = target.value;
-    saveState();
+        const id = target.dataset.id;
+        if (target.value) {
+            userState.notes[id] = target.value;
+        } else {
+            delete userState.notes[id];
+        }
+        scheduleNoteSync(id);
+    }
+});
+
+document.getElementById('appContent').addEventListener('focusout', (e) => {
+    const target = e.target;
+    if (target.dataset && target.dataset.action === 'edit-note') {
+        flushNoteSync(target.dataset.id);
     }
 });
 
@@ -599,8 +943,8 @@ document.getElementById('clearSearchBtn').addEventListener('click', () => {
 // View mode buttons
 document.querySelectorAll('.view-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-    uiState.viewMode = btn.dataset.view;
-    render();
+        uiState.viewMode = btn.dataset.view;
+        render();
     });
 });
 
@@ -610,25 +954,19 @@ document.getElementById('btnDoomsdayFilter').addEventListener('click', () => {
     render();
 });
 
-// Custom filter
-document.getElementById('btnCustomFilter').addEventListener('click', () => {
-    uiState.customOnly = !uiState.customOnly;
-    render();
-});
-
 // Status pills
 document.querySelectorAll('.status-pill').forEach(btn => {
     btn.addEventListener('click', () => {
-    uiState.status = btn.dataset.status;
-    render();
+        uiState.status = btn.dataset.status;
+        render();
     });
 });
 
 // Format pills
 document.querySelectorAll('.format-pill').forEach(btn => {
     btn.addEventListener('click', () => {
-    uiState.format = btn.dataset.format;
-    render();
+        uiState.format = btn.dataset.format;
+        render();
     });
 });
 
@@ -639,7 +977,6 @@ document.getElementById('btnResetFilters').addEventListener('click', () => {
     uiState.format = 'all';
     uiState.status = 'all';
     uiState.doomsdayOnly = false;
-    uiState.customOnly = false;
     render();
 });
 
@@ -647,293 +984,171 @@ document.getElementById('btnResetFilters').addEventListener('click', () => {
 document.getElementById('btnToggleExpandAll').addEventListener('click', () => {
     const allCollapsed = SECTIONS.every(s => userState.collapsed[s.id]);
     SECTIONS.forEach(s => {
-    if (allCollapsed) delete userState.collapsed[s.id];
-    else userState.collapsed[s.id] = true;
+        if (allCollapsed) delete userState.collapsed[s.id];
+        else userState.collapsed[s.id] = true;
     });
-    saveState();
+    saveVisualPrefs();
     render();
 });
 
 /*************************************************************************
- * 7B. MODALE AGGIUNGI / MODIFICA TITOLO PERSONALIZZATO
+ * 9. MODALE IMPOSTAZIONI (AZZERA PROGRESSI, ESCI, ELIMINA ACCOUNT)
  *************************************************************************/
-const titleModal = document.getElementById('titleModal');
-const customTitleForm = document.getElementById('customTitleForm');
+const settingsModal = document.getElementById('settingsModal');
+const settingsConfirmBox = document.getElementById('settingsConfirmBox');
+const settingsConfirmMessage = document.getElementById('settingsConfirmMessage');
+const btnSettingsConfirmYes = document.getElementById('btnSettingsConfirmYes');
 
-function populateFormSelects() {
-    const secSelect = document.getElementById('ctSection');
-    secSelect.innerHTML = SECTIONS.map(s => `<option value="${s.id}">${s.title}</option>`).join('');
-
-    const phases = new Set();
-    getAllTitles().forEach(t => { if (t.subPhase) phases.add(t.subPhase); });
-    document.getElementById('phaseSuggestions').innerHTML = [...phases].map(p => `<option value="${p}"></option>`).join('');
+function closeSettingsModal() {
+    settingsConfirmBox.classList.add('hidden');
+    settingsModal.classList.add('hidden');
+    uiState.pendingConfirm = null;
 }
 
-function openTitleModal(editId = null) {
-    populateFormSelects();
-    customTitleForm.reset();
-    document.getElementById('ctEditId').value = '';
+document.getElementById('btnOpenSettingsModal').addEventListener('click', () => {
+    updateSettingsAccountDisplay();
+    settingsConfirmBox.classList.add('hidden');
+    uiState.pendingConfirm = null;
+    settingsModal.classList.remove('hidden');
+});
 
-    if (editId) {
-    const item = userState.customTitles.find(t => String(t.id) === String(editId));
-    if (!item) return;
-    document.getElementById('titleModalHeading').textContent = 'Modifica Titolo Personalizzato';
-    document.getElementById('ctEditId').value = item.id;
-    document.getElementById('ctTitle').value = item.title;
-    document.getElementById('ctYear').value = item.year;
-    document.getElementById('ctSection').value = item.section;
-    document.getElementById('ctSubPhase').value = item.subPhase || '';
-    document.getElementById('ctType').value = item.type;
-    document.getElementById('ctHours').value = Math.floor((item.duration || 0) / 60);
-    document.getElementById('ctMinutes').value = (item.duration || 0) % 60;
-    document.getElementById('ctUniverse').value = item.universe || '';
-    document.getElementById('ctTimelineLabel').value = item.timelineLabel || '';
-    document.getElementById('ctEpisodes').value = item.episodes || '';
-    document.getElementById('ctTimelineSort').value = item.timelineSort || '';
-    document.getElementById('ctReleaseSort').value = item.releaseSort || '';
-    document.getElementById('ctDoomsday').checked = !!item.isDoomsdayKey;
-    document.getElementById('ctWatched').checked = !!userState.watched[item.id];
-    document.getElementById('ctDesc').value = item.desc || '';
-    document.getElementById('ctRating').value = userState.ratings[item.id] || 0;
-    document.getElementById('ctNote').value = userState.notes[item.id] || '';
-    } else {
-    document.getElementById('titleModalHeading').textContent = 'Aggiungi Nuovo Titolo';
-    document.getElementById('ctYear').value = new Date().getFullYear();
-    document.getElementById('ctHours').value = 2;
-    document.getElementById('ctMinutes').value = 0;
+document.getElementById('btnCloseSettingsModal').addEventListener('click', closeSettingsModal);
+
+settingsModal.addEventListener('click', (e) => {
+    if (e.target === settingsModal) closeSettingsModal();
+});
+
+// 1. Azzera progressi
+document.getElementById('btnResetProgress').addEventListener('click', () => {
+    uiState.pendingConfirm = 'reset-progress';
+    settingsConfirmMessage.textContent = 'Sei sicuro di voler azzerare tutti i tuoi progressi? Tutti i titoli torneranno non visti e verranno eliminati anche voti e note.';
+    btnSettingsConfirmYes.textContent = 'Sì, azzera progressi';
+    settingsConfirmBox.classList.remove('hidden');
+});
+
+// 2. Esci
+document.getElementById('btnLogout').addEventListener('click', async () => {
+    if (!supabaseClient) return;
+    await flushAllPendingNoteSaves();
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) {
+        console.error('Errore logout:', error);
+        showToast('Errore durante la disconnessione');
+        return;
     }
-
-    titleModal.classList.remove('hidden');
-}
-
-document.getElementById('btnOpenAddModal').addEventListener('click', () => openTitleModal(null));
-document.getElementById('btnCloseTitleModal').addEventListener('click', () => titleModal.classList.add('hidden'));
-document.getElementById('btnCancelTitleModal').addEventListener('click', () => titleModal.classList.add('hidden'));
-titleModal.addEventListener('click', (e) => { if (e.target === titleModal) titleModal.classList.add('hidden'); });
-
-customTitleForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const editId = document.getElementById('ctEditId').value;
-    const title = document.getElementById('ctTitle').value.trim();
-    const year = Number(document.getElementById('ctYear').value) || 2027;
-    if (!title) return;
-
-    const hours = Math.max(0, Number(document.getElementById('ctHours').value) || 0);
-    const mins = Math.max(0, Number(document.getElementById('ctMinutes').value) || 0);
-    const duration = Math.max(1, hours * 60 + mins);
-
-    const timelineSortRaw = document.getElementById('ctTimelineSort').value;
-    const releaseSortRaw = document.getElementById('ctReleaseSort').value;
-
-    const id = editId || `custom_${Date.now()}`;
-    const newObj = {
-    id,
-    isCustom: true,
-    section: document.getElementById('ctSection').value,
-    subPhase: document.getElementById('ctSubPhase').value.trim() || undefined,
-    title,
-    year,
-    releaseSort: releaseSortRaw !== '' ? Number(releaseSortRaw) : year + 0.99,
-    type: document.getElementById('ctType').value,
-    duration,
-    episodes: document.getElementById('ctEpisodes').value.trim() || undefined,
-    universe: document.getElementById('ctUniverse').value.trim() || 'Terra-616',
-    timelineLabel: document.getElementById('ctTimelineLabel').value.trim() || String(year),
-    timelineSort: timelineSortRaw !== '' ? Number(timelineSortRaw) : year + 0.99,
-    isDoomsdayKey: document.getElementById('ctDoomsday').checked,
-    desc: document.getElementById('ctDesc').value.trim()
-    };
-
-    if (editId) {
-    const idx = userState.customTitles.findIndex(t => String(t.id) === String(editId));
-    if (idx !== -1) userState.customTitles[idx] = newObj;
-    } else {
-    userState.customTitles.push(newObj);
-    }
-
-    // Stato visto, voto e note
-    if (document.getElementById('ctWatched').checked) {
-    userState.watched[id] = true;
-    } else {
-    delete userState.watched[id];
-    }
-
-    const rating = Number(document.getElementById('ctRating').value) || 0;
-    if (rating > 0) userState.ratings[id] = rating;
-    else delete userState.ratings[id];
-
-    const note = document.getElementById('ctNote').value.trim();
-    if (note) userState.notes[id] = note;
-    else delete userState.notes[id];
-
-    saveState();
-    titleModal.classList.add('hidden');
-    render();
-    showToast(editId ? 'Titolo aggiornato!' : 'Nuovo titolo aggiunto!');
+    authState.user = null;
+    authState.username = '';
+    resetInMemoryProgress();
+    closeSettingsModal();
+    setAuthError('');
+    showAuthView();
+    showToast('Disconnessione effettuata.');
 });
 
-/*************************************************************************
- * 8. MODALE GESTIONE DATI, KIT PWA & BACKUP
- *************************************************************************/
-const dataModal = document.getElementById('dataModal');
-const confirmBox = document.getElementById('confirmBox');
-const confirmMessage = document.getElementById('confirmMessage');
-
-document.getElementById('btnOpenDataModal').addEventListener('click', () => {
-    confirmBox.classList.add('hidden');
-    dataModal.classList.remove('hidden');
+// 3. Elimina account
+document.getElementById('btnDeleteAccount').addEventListener('click', () => {
+    uiState.pendingConfirm = 'delete-account';
+    settingsConfirmMessage.textContent = 'ATTENZIONE: stai per eliminare definitivamente il tuo account, il profilo e tutti i tuoi progressi dal database. Questa operazione non può essere annullata.';
+    btnSettingsConfirmYes.textContent = 'Elimina account';
+    settingsConfirmBox.classList.remove('hidden');
 });
 
-document.getElementById('btnCloseDataModal').addEventListener('click', () => {
-    dataModal.classList.add('hidden');
+document.getElementById('btnSettingsConfirmNo').addEventListener('click', () => {
+    settingsConfirmBox.classList.add('hidden');
+    uiState.pendingConfirm = null;
 });
 
-dataModal.addEventListener('click', (e) => {
-    if (e.target === dataModal) dataModal.classList.add('hidden');
-});
+btnSettingsConfirmYes.addEventListener('click', async () => {
+    if (!supabaseClient || !authState.user || !uiState.pendingConfirm) return;
+    const action = uiState.pendingConfirm;
+    btnSettingsConfirmYes.disabled = true;
 
-// Export Download
-document.getElementById('btnDownloadJson').addEventListener('click', () => {
-    const blob = new Blob([JSON.stringify(userState, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `marvel-multiverse-backup-${new Date().toISOString().slice(0,10)}.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    showToast('Backup JSON scaricato!');
-});
-
-// Export Copy
-document.getElementById('btnCopyJson').addEventListener('click', () => {
-    const text = JSON.stringify(userState);
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
     try {
-    document.execCommand('copy');
-    showToast('Backup JSON copiato negli appunti!');
+        if (action === 'reset-progress') {
+            cancelPendingNoteSaves();
+            const { error } = await supabaseClient
+                .from('user_progress')
+                .delete()
+                .eq('user_id', authState.user.id);
+
+            if (error) {
+                console.error('Errore azzeramento progressi:', error);
+                showToast('Errore durante l\'azzeramento dei progressi.');
+                return;
+            }
+
+            resetInMemoryProgress();
+            closeSettingsModal();
+            render();
+            showToast('Tutti i progressi sono stati azzerati!');
+        } else if (action === 'delete-account') {
+            cancelPendingNoteSaves();
+            const { error } = await supabaseClient.rpc('delete_own_account');
+
+            if (error) {
+                console.error('Errore eliminazione account:', error);
+                showToast('Errore durante l\'eliminazione dell\'account.');
+                return;
+            }
+
+            // Pulisce la sessione locale anche se l'utente è già stato eliminato lato server
+            try {
+                await supabaseClient.auth.signOut();
+            } catch (e) {
+                // Ignora eventuale sessione già revocata
+            }
+
+            authState.user = null;
+            authState.username = '';
+            resetInMemoryProgress();
+            closeSettingsModal();
+            setAuthError('');
+            showAuthView();
+            showToast('Account eliminato definitivamente.');
+        }
+    } finally {
+        btnSettingsConfirmYes.disabled = false;
+    }
+});
+
+/*************************************************************************
+ * 10. AVVIO APPLICAZIONE & RIPRISTINO SESSIONE
+ *************************************************************************/
+function initAppVersion() {
+    document.querySelectorAll('[data-app-version]').forEach(el => {
+        el.textContent = `v${APP_VERSION}`;
+    });
+}
+
+async function bootstrapApp() {
+    initAppVersion();
+    initPwaAssets();
+    loadVisualPrefs();
+
+    if (!supabaseClient) {
+        showAuthView();
+        return;
+    }
+
+    showLoadingView();
+
+    try {
+        const { data: { session }, error } = await supabaseClient.auth.getSession();
+        if (error) {
+            console.error('Errore recupero sessione:', error);
+            showAuthView();
+            return;
+        }
+
+        if (session && session.user) {
+            await enterAuthenticatedApp(session.user);
+        } else {
+            showAuthView();
+        }
     } catch (err) {
-    showToast('Impossibile copiare automaticamente');
-    }
-    ta.remove();
-});
-
-// Import from text
-function applyImportedData(rawText) {
-    try {
-    const parsed = JSON.parse(rawText);
-    if (typeof parsed !== 'object' || !parsed) throw new Error();
-    userState.watched = parsed.watched || {};
-    userState.ratings = parsed.ratings || {};
-    userState.notes = parsed.notes || {};
-    userState.collapsed = parsed.collapsed || {};
-    userState.customTitles = Array.isArray(parsed.customTitles) ? parsed.customTitles : [];
-    saveState();
-    render();
-    dataModal.classList.add('hidden');
-    showToast('Backup importato con successo!');
-    } catch (e) {
-    showToast('JSON non valido. Controlla il formato.');
+        console.error('Errore inizializzazione:', err);
+        showAuthView();
     }
 }
 
-// Download PWA Kit files (apple-touch-icon.png & manifest.json)
-document.getElementById('btnDownloadIcon').addEventListener('click', () => {
-    if (!generatedIcon512) return showToast('Icona non disponibile');
-    const a = document.createElement('a');
-    a.href = generatedIcon512;
-    a.download = 'apple-touch-icon.png';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    showToast('apple-touch-icon.png scaricata!');
-});
-
-document.getElementById('btnDownloadManifest').addEventListener('click', () => {
-    const staticManifest = {
-    name: 'Marvel Multiverse Tracker',
-    short_name: 'Marvel Tracker',
-    description: 'La checklist completa del Multiverso Marvel.',
-    start_url: './',
-    display: 'standalone',
-    background_color: '#0b0c14',
-    theme_color: '#0b0c14',
-    icons: [
-        { src: './apple-touch-icon.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-    ]
-    };
-    const blob = new Blob([JSON.stringify(staticManifest, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'manifest.json';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    showToast('manifest.json scaricato!');
-});
-
-document.getElementById('btnImportJsonText').addEventListener('click', () => {
-    const txt = document.getElementById('importJsonArea').value.trim();
-    if (!txt) return showToast('Incolla prima un JSON valido');
-    applyImportedData(txt);
-});
-
-document.getElementById('importJsonFile').addEventListener('change', (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => applyImportedData(ev.target.result);
-    reader.readAsText(file);
-    e.target.value = '';
-});
-
-// Inline confirmation for Reset / Clear
-document.getElementById('btnRestoreInitial').addEventListener('click', () => {
-    uiState.pendingConfirm = 'restore';
-    confirmMessage.textContent = 'Vuoi ripristinare solo i tuoi 39 titoli iniziali già visti? Le spunte aggiunte dopo verranno resettate.';
-    confirmBox.classList.remove('hidden');
-});
-
-document.getElementById('btnClearAll').addEventListener('click', () => {
-    uiState.pendingConfirm = 'clear';
-    confirmMessage.textContent = 'Sei sicuro di voler azzerare TUTTE le spunte, i voti e le note personali?';
-    confirmBox.classList.remove('hidden');
-});
-
-document.getElementById('btnConfirmNo').addEventListener('click', () => {
-    confirmBox.classList.add('hidden');
-    uiState.pendingConfirm = null;
-});
-
-document.getElementById('btnConfirmYes').addEventListener('click', () => {
-    if (uiState.pendingConfirm === 'restore') {
-    userState.watched = {};
-    INITIAL_WATCHED_IDS.forEach(id => { userState.watched[id] = true; });
-    saveState();
-    render();
-    showToast('Titoli iniziali ripristinati!');
-    } else if (uiState.pendingConfirm === 'clear') {
-    userState = { watched: {}, ratings: {}, notes: {}, collapsed: {}, customTitles: [] };
-    saveState();
-    render();
-    showToast('Checklist svuotata!');
-    }
-    confirmBox.classList.add('hidden');
-    dataModal.classList.add('hidden');
-    uiState.pendingConfirm = null;
-});
-
-/*************************************************************************
- * 9. AVVIO APPLICAZIONE
- *************************************************************************/
-initPwaAssets();
-loadState();
-render();
+bootstrapApp();
