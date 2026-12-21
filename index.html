@@ -74,93 +74,266 @@
 
       <!-- Auth Card -->
       <div class="glass-panel rounded-2xl p-5 sm:p-6 border border-white/15 shadow-2xl space-y-5">
-        <!-- Tabs -->
-        <div class="grid grid-cols-2 gap-1 bg-slate-900/90 p-1 rounded-xl border border-white/10">
-          <button type="button" data-auth-tab="login" class="auth-tab-btn py-2 rounded-lg text-xs font-bold transition bg-sky-500 text-slate-950 shadow">
-            Accedi
-          </button>
-          <button type="button" data-auth-tab="register" class="auth-tab-btn py-2 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white">
-            Registrati
-          </button>
-        </div>
-
-        <!-- Config Warning -->
-        <div id="authConfigWarning" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-xs text-amber-200 leading-relaxed">
-          Configura <code class="font-mono text-amber-100">SUPABASE_URL</code> e <code class="font-mono text-amber-100">SUPABASE_ANON_KEY</code> in <code class="font-mono text-amber-100">supabase-config.js</code> per abilitare l'autenticazione.
-        </div>
-
-        <!-- Form -->
-        <form id="authForm" class="space-y-4" novalidate>
-          <div class="space-y-1.5">
-            <label for="authUsername" class="block text-xs font-semibold text-slate-300">Username</label>
-            <input
-              id="authUsername"
-              type="text"
-              required
-              minlength="2"
-              maxlength="30"
-              autocomplete="username"
-              autocapitalize="none"
-              spellcheck="false"
-              placeholder="Es. TonyStark"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/70 transition"
-            />
-            <p class="text-[11px] text-slate-400">Distinzione maiuscole/minuscole attiva (es. <span class="text-slate-300">Loki</span> ≠ <span class="text-slate-300">loki</span>).</p>
+        <!-- Standard Auth Panel (Login / Registrazione) -->
+        <div id="authStandardPanel" class="space-y-5">
+          <!-- Tabs -->
+          <div class="grid grid-cols-2 gap-1 bg-slate-900/90 p-1 rounded-xl border border-white/10">
+            <button type="button" data-auth-tab="login" class="auth-tab-btn py-2 rounded-lg text-xs font-bold transition bg-sky-500 text-slate-950 shadow">
+              Accedi
+            </button>
+            <button type="button" data-auth-tab="register" class="auth-tab-btn py-2 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white">
+              Registrati
+            </button>
           </div>
 
-          <div class="space-y-1.5">
-            <label for="authPassword" class="block text-xs font-semibold text-slate-300">Password</label>
-            <input
-              id="authPassword"
-              type="password"
-              required
-              minlength="6"
-              autocomplete="current-password"
-              placeholder="Almeno 6 caratteri"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/70 transition"
-            />
+          <!-- Config Warning -->
+          <div id="authConfigWarning" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-xs text-amber-200 leading-relaxed">
+            Configura <code class="font-mono text-amber-100">SUPABASE_URL</code> e <code class="font-mono text-amber-100">SUPABASE_ANON_KEY</code> in <code class="font-mono text-amber-100">supabase-config.js</code> per abilitare l'autenticazione.
           </div>
 
-          <!-- Invite Code (solo in Registrazione) -->
-          <div id="authInviteCodeGroup" class="hidden space-y-1.5">
-            <label for="authInviteCode" class="block text-xs font-semibold text-slate-300">Codice Invito</label>
-            <input
-              id="authInviteCode"
-              type="text"
-              autocomplete="off"
-              autocapitalize="none"
-              spellcheck="false"
-              placeholder="Inserisci il codice invito"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/70 transition"
-            />
-          </div>
-
-          <!-- Remember Me -->
-          <label for="authRememberMe" class="flex items-center gap-3 cursor-pointer select-none pt-0.5">
-            <input
-              id="authRememberMe"
-              type="checkbox"
-              checked
-              class="custom-check"
-              style="--accent-color: #38BDF8"
-            />
-            <div class="leading-tight">
-              <span class="block text-xs font-semibold text-slate-200">Ricordami</span>
-              <span class="block text-[11px] text-slate-400">Mantieni l'accesso attivo su questo dispositivo</span>
+          <!-- Form -->
+          <form id="authForm" class="space-y-4" novalidate>
+            <div class="space-y-1.5">
+              <label for="authUsername" class="block text-xs font-semibold text-slate-300">Username</label>
+              <input
+                id="authUsername"
+                type="text"
+                required
+                minlength="2"
+                maxlength="30"
+                autocomplete="username"
+                autocapitalize="none"
+                spellcheck="false"
+                placeholder="Es. TonyStark"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/70 transition"
+              />
+              <p class="text-[11px] text-slate-400">Distinzione maiuscole/minuscole attiva (es. <span class="text-slate-300">Loki</span> ≠ <span class="text-slate-300">loki</span>).</p>
             </div>
-          </label>
 
-          <!-- Error Box -->
-          <div id="authErrorBox" class="hidden p-3 rounded-xl bg-red-950/60 border border-red-500/40 text-xs text-red-200 font-medium"></div>
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <label for="authPassword" class="block text-xs font-semibold text-slate-300">Password</label>
+                <button
+                  id="btnOpenRecovery"
+                  type="button"
+                  class="text-[11px] font-semibold text-sky-400 hover:text-sky-300 hover:underline transition"
+                >
+                  Password dimenticata?
+                </button>
+              </div>
+              <div class="relative">
+                <input
+                  id="authPassword"
+                  type="password"
+                  required
+                  minlength="6"
+                  autocomplete="current-password"
+                  placeholder="Almeno 6 caratteri"
+                  class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/70 transition"
+                />
+                <button
+                  type="button"
+                  data-toggle-password="authPassword"
+                  aria-label="Mostra password"
+                  aria-pressed="false"
+                  class="password-toggle-btn absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition focus:outline-none"
+                >
+                  <svg class="icon-eye w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                  </svg>
+                  <svg class="icon-eye-off hidden w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
 
-          <button
-            id="btnAuthSubmit"
-            type="submit"
-            class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-red-500 via-sky-500 to-purple-500 text-white text-sm font-bold tracking-wide shadow-lg shadow-sky-500/20 hover:opacity-95 active:scale-[0.99] transition disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            Accedi
-          </button>
-        </form>
+            <!-- Invite Code (solo in Registrazione) -->
+            <div id="authInviteCodeGroup" class="hidden space-y-1.5">
+              <label for="authInviteCode" class="block text-xs font-semibold text-slate-300">Codice Invito</label>
+              <input
+                id="authInviteCode"
+                type="text"
+                autocomplete="off"
+                autocapitalize="none"
+                spellcheck="false"
+                placeholder="Inserisci il codice invito"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/70 transition"
+              />
+            </div>
+
+            <!-- Domanda di Sicurezza (solo in Registrazione) -->
+            <div id="authSecurityQuestionGroup" class="hidden space-y-3 pt-1 border-t border-white/10">
+              <div class="space-y-1.5">
+                <label for="authSecurityQuestion" class="block text-xs font-semibold text-slate-300">Domanda di sicurezza</label>
+                <select
+                  id="authSecurityQuestion"
+                  data-security-question-select
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-sm text-white focus:outline-none focus:border-sky-400/70 transition"
+                ></select>
+              </div>
+              <div class="space-y-1.5">
+                <label for="authSecurityAnswer" class="block text-xs font-semibold text-slate-300">Risposta di sicurezza</label>
+                <input
+                  id="authSecurityAnswer"
+                  type="text"
+                  maxlength="30"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="La tua risposta (max 30 caratteri)"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/70 transition"
+                />
+                <p class="text-[11px] text-slate-400">Serve per recuperare la password. Spazi e maiuscole/minuscole non contano.</p>
+              </div>
+            </div>
+
+            <!-- Remember Me -->
+            <label for="authRememberMe" class="flex items-center gap-3 cursor-pointer select-none pt-0.5">
+              <input
+                id="authRememberMe"
+                type="checkbox"
+                checked
+                class="custom-check"
+                style="--accent-color: #38BDF8"
+              />
+              <div class="leading-tight">
+                <span class="block text-xs font-semibold text-slate-200">Ricordami</span>
+                <span class="block text-[11px] text-slate-400">Mantieni l'accesso attivo su questo dispositivo</span>
+              </div>
+            </label>
+
+            <!-- Error Box -->
+            <div id="authErrorBox" class="hidden p-3 rounded-xl bg-red-950/60 border border-red-500/40 text-xs text-red-200 font-medium"></div>
+
+            <button
+              id="btnAuthSubmit"
+              type="submit"
+              class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-red-500 via-sky-500 to-purple-500 text-white text-sm font-bold tracking-wide shadow-lg shadow-sky-500/20 hover:opacity-95 active:scale-[0.99] transition disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Accedi
+            </button>
+          </form>
+        </div>
+
+        <!-- Password Recovery Panel -->
+        <div id="recoveryPanel" class="hidden space-y-4">
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
+            <div>
+              <h2 class="font-display text-2xl tracking-wide text-white leading-none">Recupera Password</h2>
+              <p id="recoveryStepSubtitle" class="text-[11px] text-slate-400 mt-0.5">Inserisci il tuo username per continuare.</p>
+            </div>
+            <button
+              id="btnBackToLogin"
+              type="button"
+              class="px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition shrink-0"
+            >
+              ← Accedi
+            </button>
+          </div>
+
+          <!-- Recovery Notice Box (es. domanda non ancora impostata) -->
+          <div id="recoveryNoticeBox" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-xs text-amber-200 leading-relaxed"></div>
+
+          <!-- Recovery Error Box -->
+          <div id="recoveryErrorBox" class="hidden p-3 rounded-xl bg-red-950/60 border border-red-500/40 text-xs text-red-200 font-medium"></div>
+
+          <!-- Step 1: Username -->
+          <form id="recoveryStep1Form" class="space-y-4" novalidate>
+            <div class="space-y-1.5">
+              <label for="recoveryUsername" class="block text-xs font-semibold text-slate-300">Username</label>
+              <input
+                id="recoveryUsername"
+                type="text"
+                required
+                minlength="2"
+                maxlength="30"
+                autocomplete="username"
+                autocapitalize="none"
+                spellcheck="false"
+                placeholder="Es. TonyStark"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/70 transition"
+              />
+              <p class="text-[11px] text-slate-400">Distinzione maiuscole/minuscole attiva (es. <span class="text-slate-300">Loki</span> ≠ <span class="text-slate-300">loki</span>).</p>
+            </div>
+
+            <button
+              id="btnRecoveryStep1Submit"
+              type="submit"
+              class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-red-500 via-sky-500 to-purple-500 text-white text-sm font-bold tracking-wide shadow-lg shadow-sky-500/20 hover:opacity-95 active:scale-[0.99] transition disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Continua
+            </button>
+          </form>
+
+          <!-- Step 2: Domanda di sicurezza + Nuova Password -->
+          <form id="recoveryStep2Form" class="hidden space-y-4" novalidate>
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-950/70 border border-white/10 text-xs">
+              <span class="text-slate-400 truncate">Account: <strong id="recoveryUsernameBadge" class="text-white"></strong></span>
+              <button id="btnRecoveryChangeUser" type="button" class="text-[11px] font-semibold text-sky-400 hover:text-sky-300 hover:underline shrink-0">
+                Cambia
+              </button>
+            </div>
+
+            <div class="p-3 rounded-xl bg-sky-500/10 border border-sky-400/25 space-y-1">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-sky-300">Domanda di sicurezza</p>
+              <p id="recoveryQuestionText" class="text-sm font-semibold text-white leading-snug"></p>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="recoveryAnswer" class="block text-xs font-semibold text-slate-300">Risposta</label>
+              <input
+                id="recoveryAnswer"
+                type="text"
+                required
+                maxlength="30"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Inserisci la tua risposta"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/70 transition"
+              />
+              <p class="text-[11px] text-slate-400">Spazi e maiuscole/minuscole non contano.</p>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="recoveryNewPassword" class="block text-xs font-semibold text-slate-300">Nuova Password</label>
+              <div class="relative">
+                <input
+                  id="recoveryNewPassword"
+                  type="password"
+                  required
+                  minlength="6"
+                  autocomplete="new-password"
+                  placeholder="Almeno 6 caratteri"
+                  class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/70 transition"
+                />
+                <button
+                  type="button"
+                  data-toggle-password="recoveryNewPassword"
+                  aria-label="Mostra password"
+                  aria-pressed="false"
+                  class="password-toggle-btn absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition focus:outline-none"
+                >
+                  <svg class="icon-eye w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                  </svg>
+                  <svg class="icon-eye-off hidden w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <button
+              id="btnRecoveryStep2Submit"
+              type="submit"
+              class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-red-500 via-sky-500 to-purple-500 text-white text-sm font-bold tracking-wide shadow-lg shadow-sky-500/20 hover:opacity-95 active:scale-[0.99] transition disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Reimposta password
+            </button>
+          </form>
+        </div>
       </div>
 
       <p class="text-center text-[11px] text-slate-500">
@@ -319,6 +492,63 @@
           <button id="btnLogout" class="flex-1 py-2.5 px-3 rounded-xl bg-white/5 border border-white/15 text-slate-200 text-xs font-semibold hover:bg-white/10 transition">
             🚪 Esci
           </button>
+        </div>
+
+        <!-- Imposta / Cambia domanda di sicurezza -->
+        <button
+          id="btnToggleSecurityQuestionForm"
+          type="button"
+          class="w-full py-2.5 px-3.5 rounded-xl bg-sky-500/10 border border-sky-400/30 text-sky-200 text-xs font-semibold hover:bg-sky-500/20 transition flex items-center justify-between gap-2"
+        >
+          <span>🛡️ Imposta / Cambia domanda di sicurezza</span>
+          <svg id="settingsSecurityQuestionChevron" class="w-4 h-4 text-sky-300 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </button>
+
+        <!-- Form inline Domanda di Sicurezza -->
+        <div id="settingsSecurityQuestionPanel" class="hidden detail-panel p-3.5 rounded-xl bg-slate-950/70 border border-white/10 space-y-3">
+          <p id="settingsSecurityQuestionStatus" class="hidden text-[11px] leading-relaxed"></p>
+          <form id="settingsSecurityQuestionForm" class="space-y-3" novalidate>
+            <div class="space-y-1.5">
+              <label for="settingsSecurityQuestion" class="block text-xs font-semibold text-slate-300">Domanda di sicurezza</label>
+              <select
+                id="settingsSecurityQuestion"
+                data-security-question-select
+                class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-white/10 text-xs text-white focus:outline-none focus:border-sky-400/70 transition"
+              ></select>
+            </div>
+            <div class="space-y-1.5">
+              <label for="settingsSecurityAnswer" class="block text-xs font-semibold text-slate-300">Risposta</label>
+              <input
+                id="settingsSecurityAnswer"
+                type="text"
+                maxlength="30"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Inserisci la risposta (max 30 caratteri)"
+                class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/70 transition"
+              />
+              <p class="text-[11px] text-slate-400">Spazi e maiuscole/minuscole non contano.</p>
+            </div>
+            <div id="settingsSecurityQuestionError" class="hidden p-2.5 rounded-lg bg-red-950/60 border border-red-500/40 text-xs text-red-200 font-medium"></div>
+            <div class="flex gap-2">
+              <button
+                id="btnSaveSecurityQuestion"
+                type="submit"
+                class="px-3.5 py-2 rounded-lg bg-sky-500 text-slate-950 text-xs font-bold hover:bg-sky-400 transition disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Salva domanda
+              </button>
+              <button
+                id="btnCancelSecurityQuestion"
+                type="button"
+                class="px-3.5 py-2 rounded-lg bg-white/10 text-slate-200 text-xs font-semibold hover:bg-white/20 transition"
+              >
+                Annulla
+              </button>
+            </div>
+          </form>
         </div>
       </div>
 

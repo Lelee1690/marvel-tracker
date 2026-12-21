@@ -119,3 +119,8 @@ body {
     color: #D8B4FE;
     border: 1px solid rgba(192, 132, 252, 0.45);
 }
+
+select option {
+    background-color: #0f172a;
+    color: #f8fafc;
+}

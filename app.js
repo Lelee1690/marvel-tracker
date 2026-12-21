@@ -4,10 +4,20 @@
 const APP_VERSION = '0.1.0';
 const UI_PREFS_STORAGE_KEY = 'marvel_multiverse_ui_prefs_v1';
 
+const SECURITY_QUESTIONS = [
+    { id: 1, text: 'Qual è il nome del tuo primo animale domestico?' },
+    { id: 2, text: 'Qual è la tua città di nascita?' },
+    { id: 3, text: 'Qual è il tuo supereroe Marvel preferito?' }
+];
+
 let authState = {
     user: null,
     username: '',
     mode: 'login',       // 'login' | 'register'
+    view: 'standard',    // 'standard' | 'recovery'
+    recoveryStep: 1,     // 1 | 2
+    recoveryUsername: '',
+    recoveryQuestionId: null,
     busy: false
 };
 
@@ -191,7 +201,60 @@ function usernameToSyntheticEmail(username) {
     return `${hex}@marveltracker.local`;
 }
 
-function validateAuthInput(username, password, mode, inviteCode = '') {
+function getSecurityQuestionText(questionId) {
+    const numId = Number(questionId);
+    const found = SECURITY_QUESTIONS.find(q => q.id === numId);
+    return found ? found.text : null;
+}
+
+function populateSecurityQuestionSelects() {
+    document.querySelectorAll('[data-security-question-select]').forEach(select => {
+        select.innerHTML = '';
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = 'Seleziona una domanda...';
+        placeholder.disabled = true;
+        placeholder.selected = true;
+        select.appendChild(placeholder);
+
+        for (const q of SECURITY_QUESTIONS) {
+            const opt = document.createElement('option');
+            opt.value = String(q.id);
+            opt.textContent = q.text;
+            select.appendChild(opt);
+        }
+    });
+}
+
+function setPasswordVisibility(inputId, visible) {
+    const input = document.getElementById(inputId);
+    const btn = document.querySelector(`[data-toggle-password="${inputId}"]`);
+    if (!input) return;
+
+    input.type = visible ? 'text' : 'password';
+    if (btn) {
+        btn.setAttribute('aria-pressed', visible ? 'true' : 'false');
+        btn.setAttribute('aria-label', visible ? 'Nascondi password' : 'Mostra password');
+        const eyeOpen = btn.querySelector('.icon-eye');
+        const eyeOff = btn.querySelector('.icon-eye-off');
+        if (eyeOpen) eyeOpen.classList.toggle('hidden', visible);
+        if (eyeOff) eyeOff.classList.toggle('hidden', !visible);
+    }
+}
+
+function initPasswordToggles() {
+    document.querySelectorAll('.password-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const targetId = btn.dataset.togglePassword;
+            const input = document.getElementById(targetId);
+            if (!input) return;
+            const show = input.type === 'password';
+            setPasswordVisibility(targetId, show);
+        });
+    });
+}
+
+function validateAuthInput(username, password, mode, inviteCode = '', securityQuestionId = '', securityAnswer = '') {
     if (!username || username.length < 2) {
         return 'Inserisci un username di almeno 2 caratteri.';
     }
@@ -202,8 +265,20 @@ function validateAuthInput(username, password, mode, inviteCode = '') {
     if (!password || password.length < 6) {
         return 'La password deve contenere almeno 6 caratteri.';
     }
-    if (mode === 'register' && !inviteCode) {
-        return 'Inserisci il codice invito per completare la registrazione.';
+    if (mode === 'register') {
+        if (!inviteCode) {
+            return 'Inserisci il codice invito per completare la registrazione.';
+        }
+        if (!getSecurityQuestionText(securityQuestionId)) {
+            return 'Seleziona una domanda di sicurezza.';
+        }
+        const trimmedAnswer = securityAnswer.trim();
+        if (!trimmedAnswer) {
+            return 'Inserisci la risposta alla domanda di sicurezza.';
+        }
+        if (trimmedAnswer.length > 30) {
+            return 'La risposta alla domanda di sicurezza può contenere al massimo 30 caratteri.';
+        }
     }
     return null;
 }
@@ -259,8 +334,72 @@ function setAuthError(msg) {
     box.classList.remove('hidden');
 }
 
+function setRecoveryError(msg) {
+    const box = document.getElementById('recoveryErrorBox');
+    if (!box) return;
+    if (!msg) {
+        box.textContent = '';
+        box.classList.add('hidden');
+        return;
+    }
+    box.textContent = msg;
+    box.classList.remove('hidden');
+}
+
+function setRecoveryNotice(msg) {
+    const box = document.getElementById('recoveryNoticeBox');
+    if (!box) return;
+    if (!msg) {
+        box.textContent = '';
+        box.classList.add('hidden');
+        return;
+    }
+    box.textContent = msg;
+    box.classList.remove('hidden');
+}
+
 function updateAuthUI() {
+    const isRecovery = authState.view === 'recovery';
     const isRegister = authState.mode === 'register';
+
+    const standardPanel = document.getElementById('authStandardPanel');
+    const recoveryPanel = document.getElementById('recoveryPanel');
+    if (standardPanel) standardPanel.classList.toggle('hidden', isRecovery);
+    if (recoveryPanel) recoveryPanel.classList.toggle('hidden', !isRecovery);
+
+    if (isRecovery) {
+        const step1Form = document.getElementById('recoveryStep1Form');
+        const step2Form = document.getElementById('recoveryStep2Form');
+        const subtitle = document.getElementById('recoveryStepSubtitle');
+        const usernameBadge = document.getElementById('recoveryUsernameBadge');
+        const questionTextEl = document.getElementById('recoveryQuestionText');
+        const btnStep1 = document.getElementById('btnRecoveryStep1Submit');
+        const btnStep2 = document.getElementById('btnRecoveryStep2Submit');
+        const isStep2 = authState.recoveryStep === 2;
+
+        if (step1Form) step1Form.classList.toggle('hidden', isStep2);
+        if (step2Form) step2Form.classList.toggle('hidden', !isStep2);
+        if (subtitle) {
+            subtitle.textContent = isStep2
+                ? 'Rispondi alla domanda di sicurezza e imposta una nuova password.'
+                : 'Inserisci il tuo username per continuare.';
+        }
+        if (usernameBadge) usernameBadge.textContent = authState.recoveryUsername;
+        if (questionTextEl) {
+            questionTextEl.textContent = getSecurityQuestionText(authState.recoveryQuestionId) || '';
+        }
+
+        if (btnStep1) {
+            btnStep1.disabled = !supabaseClient || authState.busy;
+            btnStep1.textContent = authState.busy && !isStep2 ? 'Verifica in corso...' : 'Continua';
+        }
+        if (btnStep2) {
+            btnStep2.disabled = !supabaseClient || authState.busy;
+            btnStep2.textContent = authState.busy && isStep2 ? 'Aggiornamento password...' : 'Reimposta password';
+        }
+        return;
+    }
+
     document.querySelectorAll('.auth-tab-btn').forEach(btn => {
         const active = btn.dataset.authTab === authState.mode;
         btn.className = `auth-tab-btn py-2 rounded-lg text-xs font-bold transition ${
@@ -270,13 +409,21 @@ function updateAuthUI() {
 
     const submitBtn = document.getElementById('btnAuthSubmit');
     const passwordInput = document.getElementById('authPassword');
+    const openRecoveryBtn = document.getElementById('btnOpenRecovery');
     const inviteCodeGroup = document.getElementById('authInviteCodeGroup');
     const inviteCodeInput = document.getElementById('authInviteCode');
+    const securityGroup = document.getElementById('authSecurityQuestionGroup');
+    const securitySelect = document.getElementById('authSecurityQuestion');
+    const securityAnswer = document.getElementById('authSecurityAnswer');
     const configWarning = document.getElementById('authConfigWarning');
 
     passwordInput.autocomplete = isRegister ? 'new-password' : 'current-password';
+    if (openRecoveryBtn) openRecoveryBtn.classList.toggle('hidden', isRegister);
     if (inviteCodeGroup) inviteCodeGroup.classList.toggle('hidden', !isRegister);
     if (inviteCodeInput) inviteCodeInput.required = isRegister;
+    if (securityGroup) securityGroup.classList.toggle('hidden', !isRegister);
+    if (securitySelect) securitySelect.required = isRegister;
+    if (securityAnswer) securityAnswer.required = isRegister;
 
     if (!supabaseClient) {
         configWarning.classList.remove('hidden');
@@ -292,6 +439,62 @@ function updateAuthUI() {
     } else {
         submitBtn.textContent = isRegister ? 'Crea account' : 'Accedi';
     }
+}
+
+function openRecoveryView() {
+    if (authState.busy) return;
+    authState.view = 'recovery';
+    authState.recoveryStep = 1;
+    authState.recoveryUsername = '';
+    authState.recoveryQuestionId = null;
+
+    setAuthError('');
+    setRecoveryError('');
+    setRecoveryNotice('');
+
+    const authUsernameInput = document.getElementById('authUsername');
+    const recoveryUsernameInput = document.getElementById('recoveryUsername');
+    const recoveryAnswerInput = document.getElementById('recoveryAnswer');
+    const recoveryNewPasswordInput = document.getElementById('recoveryNewPassword');
+
+    if (recoveryUsernameInput && authUsernameInput) {
+        recoveryUsernameInput.value = authUsernameInput.value.trim();
+    }
+    if (recoveryAnswerInput) recoveryAnswerInput.value = '';
+    if (recoveryNewPasswordInput) recoveryNewPasswordInput.value = '';
+    setPasswordVisibility('authPassword', false);
+    setPasswordVisibility('recoveryNewPassword', false);
+
+    updateAuthUI();
+    if (recoveryUsernameInput) recoveryUsernameInput.focus();
+}
+
+function closeRecoveryView({ prefillUsername = '' } = {}) {
+    authState.view = 'standard';
+    authState.mode = 'login';
+    authState.recoveryStep = 1;
+    authState.recoveryUsername = '';
+    authState.recoveryQuestionId = null;
+
+    setAuthError('');
+    setRecoveryError('');
+    setRecoveryNotice('');
+
+    const recoveryAnswerInput = document.getElementById('recoveryAnswer');
+    const recoveryNewPasswordInput = document.getElementById('recoveryNewPassword');
+    if (recoveryAnswerInput) recoveryAnswerInput.value = '';
+    if (recoveryNewPasswordInput) recoveryNewPasswordInput.value = '';
+    setPasswordVisibility('recoveryNewPassword', false);
+    setPasswordVisibility('authPassword', false);
+
+    if (prefillUsername) {
+        const authUsernameInput = document.getElementById('authUsername');
+        const authPasswordInput = document.getElementById('authPassword');
+        if (authUsernameInput) authUsernameInput.value = prefillUsername;
+        if (authPasswordInput) authPasswordInput.value = '';
+    }
+
+    updateAuthUI();
 }
 
 function showLoadingView() {
@@ -765,8 +968,158 @@ document.querySelectorAll('.auth-tab-btn').forEach(btn => {
         if (authState.busy) return;
         authState.mode = btn.dataset.authTab;
         setAuthError('');
+        setPasswordVisibility('authPassword', false);
         updateAuthUI();
     });
+});
+
+document.getElementById('btnOpenRecovery').addEventListener('click', () => {
+    openRecoveryView();
+});
+
+document.getElementById('btnBackToLogin').addEventListener('click', () => {
+    if (authState.busy) return;
+    closeRecoveryView();
+});
+
+document.getElementById('btnRecoveryChangeUser').addEventListener('click', () => {
+    if (authState.busy) return;
+    authState.recoveryStep = 1;
+    setRecoveryError('');
+    setRecoveryNotice('');
+    const recoveryAnswerInput = document.getElementById('recoveryAnswer');
+    const recoveryNewPasswordInput = document.getElementById('recoveryNewPassword');
+    if (recoveryAnswerInput) recoveryAnswerInput.value = '';
+    if (recoveryNewPasswordInput) recoveryNewPasswordInput.value = '';
+    setPasswordVisibility('recoveryNewPassword', false);
+    updateAuthUI();
+    const recoveryUsernameInput = document.getElementById('recoveryUsername');
+    if (recoveryUsernameInput) recoveryUsernameInput.focus();
+});
+
+document.getElementById('recoveryStep1Form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!supabaseClient || authState.busy) return;
+
+    const recoveryUsernameInput = document.getElementById('recoveryUsername');
+    const username = recoveryUsernameInput.value.trim();
+
+    if (!username || username.length < 2) {
+        setRecoveryNotice('');
+        setRecoveryError('Inserisci il tuo username (almeno 2 caratteri).');
+        return;
+    }
+
+    setRecoveryError('');
+    setRecoveryNotice('');
+    authState.busy = true;
+    updateAuthUI();
+
+    try {
+        const { data, error } = await supabaseClient.rpc('get_security_question_by_username', {
+            p_username: username
+        });
+
+        if (error) {
+            const msg = (error.message || '').toLowerCase();
+            if (msg.includes('non trovato')) {
+                setRecoveryError('Nessun account trovato con questo username (ricorda che distingue maiuscole e minuscole).');
+            } else {
+                setRecoveryError(error.message || 'Impossibile verificare l\'username.');
+            }
+            return;
+        }
+
+        if (data === null || data === undefined) {
+            setRecoveryNotice('Questo account non ha ancora impostato una domanda di sicurezza. Accedi e configurala dalle Impostazioni.');
+            return;
+        }
+
+        const questionText = getSecurityQuestionText(data);
+        if (!questionText) {
+            setRecoveryError('Domanda di sicurezza non riconosciuta. Contatta il supporto o reimpostala dalle Impostazioni.');
+            return;
+        }
+
+        authState.recoveryUsername = username;
+        authState.recoveryQuestionId = Number(data);
+        authState.recoveryStep = 2;
+
+        const recoveryAnswerInput = document.getElementById('recoveryAnswer');
+        const recoveryNewPasswordInput = document.getElementById('recoveryNewPassword');
+        if (recoveryAnswerInput) recoveryAnswerInput.value = '';
+        if (recoveryNewPasswordInput) recoveryNewPasswordInput.value = '';
+        setPasswordVisibility('recoveryNewPassword', false);
+
+        updateAuthUI();
+        if (recoveryAnswerInput) recoveryAnswerInput.focus();
+    } catch (err) {
+        console.error('Errore recupero domanda di sicurezza:', err);
+        setRecoveryError('Errore di connessione. Riprova tra qualche secondo.');
+    } finally {
+        authState.busy = false;
+        updateAuthUI();
+    }
+});
+
+document.getElementById('recoveryStep2Form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!supabaseClient || authState.busy) return;
+
+    const recoveryAnswerInput = document.getElementById('recoveryAnswer');
+    const recoveryNewPasswordInput = document.getElementById('recoveryNewPassword');
+    const answer = recoveryAnswerInput.value.trim();
+    const newPassword = recoveryNewPasswordInput.value;
+
+    if (!answer) {
+        setRecoveryNotice('');
+        setRecoveryError('Inserisci la risposta alla domanda di sicurezza.');
+        return;
+    }
+    if (!newPassword || newPassword.length < 6) {
+        setRecoveryNotice('');
+        setRecoveryError('La nuova password deve contenere almeno 6 caratteri.');
+        return;
+    }
+
+    setRecoveryError('');
+    setRecoveryNotice('');
+    authState.busy = true;
+    updateAuthUI();
+
+    try {
+        const { error } = await supabaseClient.rpc('reset_password_with_security_answer', {
+            p_username: authState.recoveryUsername,
+            p_answer: answer,
+            p_new_password: newPassword
+        });
+
+        if (error) {
+            const msg = (error.message || '').toLowerCase();
+            if (msg.includes('non corretta')) {
+                setRecoveryError('Risposta alla domanda di sicurezza non corretta. Riprova.');
+            } else if (msg.includes('non ha ancora impostato')) {
+                setRecoveryNotice('Questo account non ha ancora impostato una domanda di sicurezza. Accedi e configurala dalle Impostazioni.');
+            } else if (msg.includes('almeno 6')) {
+                setRecoveryError('La nuova password deve contenere almeno 6 caratteri.');
+            } else {
+                setRecoveryError(error.message || 'Impossibile reimpostare la password.');
+            }
+            return;
+        }
+
+        const recoveredUsername = authState.recoveryUsername;
+        closeRecoveryView({ prefillUsername: recoveredUsername });
+        showToast('Password aggiornata con successo! Ora puoi accedere.');
+        const authPasswordInput = document.getElementById('authPassword');
+        if (authPasswordInput) authPasswordInput.focus();
+    } catch (err) {
+        console.error('Errore reset password:', err);
+        setRecoveryError('Errore di connessione. Riprova tra qualche secondo.');
+    } finally {
+        authState.busy = false;
+        updateAuthUI();
+    }
 });
 
 document.getElementById('authForm').addEventListener('submit', async (e) => {
@@ -776,14 +1129,25 @@ document.getElementById('authForm').addEventListener('submit', async (e) => {
     const usernameInput = document.getElementById('authUsername');
     const passwordInput = document.getElementById('authPassword');
     const inviteCodeInput = document.getElementById('authInviteCode');
+    const securityQuestionInput = document.getElementById('authSecurityQuestion');
+    const securityAnswerInput = document.getElementById('authSecurityAnswer');
     const rememberInput = document.getElementById('authRememberMe');
 
     const username = usernameInput.value.trim();
     const password = passwordInput.value;
     const inviteCode = inviteCodeInput ? inviteCodeInput.value.trim() : '';
+    const securityQuestionId = securityQuestionInput ? securityQuestionInput.value : '';
+    const securityAnswer = securityAnswerInput ? securityAnswerInput.value.trim() : '';
     const rememberMe = rememberInput.checked;
 
-    const validationError = validateAuthInput(username, password, authState.mode, inviteCode);
+    const validationError = validateAuthInput(
+        username,
+        password,
+        authState.mode,
+        inviteCode,
+        securityQuestionId,
+        securityAnswer
+    );
     if (validationError) {
         setAuthError(validationError);
         return;
@@ -835,10 +1199,27 @@ document.getElementById('authForm').addEventListener('submit', async (e) => {
                 console.error('Errore creazione profilo:', profileError);
             }
 
+            const { error: securityError } = await supabaseClient.rpc('set_security_question', {
+                p_question_id: Number(securityQuestionId),
+                p_answer: securityAnswer
+            });
+
+            if (securityError) {
+                console.error('Errore salvataggio domanda di sicurezza:', securityError);
+            }
+
             passwordInput.value = '';
+            setPasswordVisibility('authPassword', false);
             if (inviteCodeInput) inviteCodeInput.value = '';
+            if (securityQuestionInput) securityQuestionInput.selectedIndex = 0;
+            if (securityAnswerInput) securityAnswerInput.value = '';
+
             await enterAuthenticatedApp(data.user, username);
-            showToast(`Benvenuto, ${username}!`);
+            if (securityError) {
+                showToast(`Benvenuto, ${username}! Imposta la domanda di sicurezza dalle Impostazioni.`);
+            } else {
+                showToast(`Benvenuto, ${username}!`);
+            }
         } else {
             const { data, error } = await supabaseClient.auth.signInWithPassword({
                 email: syntheticEmail,
@@ -851,6 +1232,7 @@ document.getElementById('authForm').addEventListener('submit', async (e) => {
             }
 
             passwordInput.value = '';
+            setPasswordVisibility('authPassword', false);
             await enterAuthenticatedApp(data.user, username);
             showToast(`Bentornato, ${authState.username}!`);
         }
@@ -998,9 +1380,83 @@ const settingsModal = document.getElementById('settingsModal');
 const settingsConfirmBox = document.getElementById('settingsConfirmBox');
 const settingsConfirmMessage = document.getElementById('settingsConfirmMessage');
 const btnSettingsConfirmYes = document.getElementById('btnSettingsConfirmYes');
+const settingsSecurityPanel = document.getElementById('settingsSecurityQuestionPanel');
+const settingsSecurityChevron = document.getElementById('settingsSecurityQuestionChevron');
+const settingsSecurityStatus = document.getElementById('settingsSecurityQuestionStatus');
+const settingsSecurityError = document.getElementById('settingsSecurityQuestionError');
+const settingsSecuritySelect = document.getElementById('settingsSecurityQuestion');
+const settingsSecurityAnswer = document.getElementById('settingsSecurityAnswer');
+const btnSaveSecurityQuestion = document.getElementById('btnSaveSecurityQuestion');
+
+function setSettingsSecurityError(msg) {
+    if (!settingsSecurityError) return;
+    if (!msg) {
+        settingsSecurityError.textContent = '';
+        settingsSecurityError.classList.add('hidden');
+        return;
+    }
+    settingsSecurityError.textContent = msg;
+    settingsSecurityError.classList.remove('hidden');
+}
+
+function setSettingsSecurityStatus(msg, tone = '') {
+    if (!settingsSecurityStatus) return;
+    if (!msg) {
+        settingsSecurityStatus.textContent = '';
+        settingsSecurityStatus.classList.add('hidden');
+        return;
+    }
+    settingsSecurityStatus.textContent = msg;
+    settingsSecurityStatus.className = `text-[11px] leading-relaxed ${
+        tone === 'ok'
+            ? 'text-emerald-300'
+            : tone === 'warn'
+                ? 'text-amber-300'
+                : 'text-slate-400'
+    }`;
+    settingsSecurityStatus.classList.remove('hidden');
+}
+
+function collapseSettingsSecurityForm() {
+    if (settingsSecurityPanel) settingsSecurityPanel.classList.add('hidden');
+    if (settingsSecurityChevron) settingsSecurityChevron.classList.remove('rotate-180');
+    if (settingsSecurityAnswer) settingsSecurityAnswer.value = '';
+    setSettingsSecurityError('');
+    setSettingsSecurityStatus('');
+}
+
+async function expandSettingsSecurityForm() {
+    if (!settingsSecurityPanel) return;
+    settingsConfirmBox.classList.add('hidden');
+    uiState.pendingConfirm = null;
+
+    settingsSecurityPanel.classList.remove('hidden');
+    if (settingsSecurityChevron) settingsSecurityChevron.classList.add('rotate-180');
+    if (settingsSecurityAnswer) settingsSecurityAnswer.value = '';
+    setSettingsSecurityError('');
+    setSettingsSecurityStatus('');
+
+    if (!supabaseClient || !authState.username) return;
+    try {
+        const { data, error } = await supabaseClient.rpc('get_security_question_by_username', {
+            p_username: authState.username
+        });
+        if (error || settingsSecurityPanel.classList.contains('hidden')) return;
+        if (data !== null && data !== undefined && getSecurityQuestionText(data)) {
+            if (settingsSecuritySelect) settingsSecuritySelect.value = String(data);
+            setSettingsSecurityStatus('Domanda di sicurezza già configurata. Puoi cambiarla o aggiornarne la risposta qui sotto.', 'ok');
+        } else {
+            if (settingsSecuritySelect) settingsSecuritySelect.selectedIndex = 0;
+            setSettingsSecurityStatus('Nessuna domanda di sicurezza impostata: configurala per poter recuperare la password.', 'warn');
+        }
+    } catch (err) {
+        // Ignora errori silenziosi di pre-caricamento
+    }
+}
 
 function closeSettingsModal() {
     settingsConfirmBox.classList.add('hidden');
+    collapseSettingsSecurityForm();
     settingsModal.classList.add('hidden');
     uiState.pendingConfirm = null;
 }
@@ -1008,8 +1464,70 @@ function closeSettingsModal() {
 document.getElementById('btnOpenSettingsModal').addEventListener('click', () => {
     updateSettingsAccountDisplay();
     settingsConfirmBox.classList.add('hidden');
+    collapseSettingsSecurityForm();
     uiState.pendingConfirm = null;
     settingsModal.classList.remove('hidden');
+});
+
+document.getElementById('btnToggleSecurityQuestionForm').addEventListener('click', () => {
+    if (!settingsSecurityPanel) return;
+    const isHidden = settingsSecurityPanel.classList.contains('hidden');
+    if (isHidden) {
+        expandSettingsSecurityForm();
+    } else {
+        collapseSettingsSecurityForm();
+    }
+});
+
+document.getElementById('btnCancelSecurityQuestion').addEventListener('click', () => {
+    collapseSettingsSecurityForm();
+});
+
+document.getElementById('settingsSecurityQuestionForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!supabaseClient || !authState.user) return;
+
+    const questionId = settingsSecuritySelect ? settingsSecuritySelect.value : '';
+    const answer = settingsSecurityAnswer ? settingsSecurityAnswer.value.trim() : '';
+
+    if (!getSecurityQuestionText(questionId)) {
+        setSettingsSecurityError('Seleziona una domanda di sicurezza.');
+        return;
+    }
+    if (!answer) {
+        setSettingsSecurityError('Inserisci la risposta alla domanda di sicurezza.');
+        return;
+    }
+    if (answer.length > 30) {
+        setSettingsSecurityError('La risposta può contenere al massimo 30 caratteri.');
+        return;
+    }
+
+    setSettingsSecurityError('');
+    btnSaveSecurityQuestion.disabled = true;
+    btnSaveSecurityQuestion.textContent = 'Salvataggio...';
+
+    try {
+        const { error } = await supabaseClient.rpc('set_security_question', {
+            p_question_id: Number(questionId),
+            p_answer: answer
+        });
+
+        if (error) {
+            console.error('Errore salvataggio domanda di sicurezza:', error);
+            setSettingsSecurityError(error.message || 'Errore durante il salvataggio della domanda di sicurezza.');
+            return;
+        }
+
+        collapseSettingsSecurityForm();
+        showToast('Domanda di sicurezza salvata con successo!');
+    } catch (err) {
+        console.error('Errore salvataggio domanda di sicurezza:', err);
+        setSettingsSecurityError('Errore di connessione. Riprova tra qualche secondo.');
+    } finally {
+        btnSaveSecurityQuestion.disabled = false;
+        btnSaveSecurityQuestion.textContent = 'Salva domanda';
+    }
 });
 
 document.getElementById('btnCloseSettingsModal').addEventListener('click', closeSettingsModal);
@@ -1020,6 +1538,7 @@ settingsModal.addEventListener('click', (e) => {
 
 // 1. Azzera progressi
 document.getElementById('btnResetProgress').addEventListener('click', () => {
+    collapseSettingsSecurityForm();
     uiState.pendingConfirm = 'reset-progress';
     settingsConfirmMessage.textContent = 'Sei sicuro di voler azzerare tutti i tuoi progressi? Tutti i titoli torneranno non visti e verranno eliminati anche voti e note.';
     btnSettingsConfirmYes.textContent = 'Sì, azzera progressi';
@@ -1040,13 +1559,14 @@ document.getElementById('btnLogout').addEventListener('click', async () => {
     authState.username = '';
     resetInMemoryProgress();
     closeSettingsModal();
-    setAuthError('');
+    closeRecoveryView();
     showAuthView();
     showToast('Disconnessione effettuata.');
 });
 
 // 3. Elimina account
 document.getElementById('btnDeleteAccount').addEventListener('click', () => {
+    collapseSettingsSecurityForm();
     uiState.pendingConfirm = 'delete-account';
     settingsConfirmMessage.textContent = 'ATTENZIONE: stai per eliminare definitivamente il tuo account, il profilo e tutti i tuoi progressi dal database. Questa operazione non può essere annullata.';
     btnSettingsConfirmYes.textContent = 'Elimina account';
@@ -1102,7 +1622,7 @@ btnSettingsConfirmYes.addEventListener('click', async () => {
             authState.username = '';
             resetInMemoryProgress();
             closeSettingsModal();
-            setAuthError('');
+            closeRecoveryView();
             showAuthView();
             showToast('Account eliminato definitivamente.');
         }
@@ -1122,6 +1642,8 @@ function initAppVersion() {
 
 async function bootstrapApp() {
     initAppVersion();
+    populateSecurityQuestionSelects();
+    initPasswordToggles();
     initPwaAssets();
     loadVisualPrefs();
 
