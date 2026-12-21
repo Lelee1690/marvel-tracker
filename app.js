@@ -1,7 +1,7 @@
 /*************************************************************************
  * 1. STATO APPLICAZIONE & PREFERENZE VISIVE LOCALI
  *************************************************************************/
-const APP_VERSION = '0.1.0';
+const APP_VERSION = window.APP_VERSION || 'dev';
 const UI_PREFS_STORAGE_KEY = 'marvel_multiverse_ui_prefs_v1';
 
 const SECURITY_QUESTIONS = [
@@ -876,16 +876,24 @@ function renderCategoryView(items) {
     return html;
 }
 
+const TIMELINE_INDEX = new Map(TIMELINE_ORDER.map((id, index) => [String(id), index]));
+
 function renderFlatSortedView(items, mode) {
     const sorted = [...items].sort((a, b) => {
-        if (mode === 'timeline') return a.timelineSort - b.timelineSort;
-        return a.releaseSort - b.releaseSort;
+        if (mode === 'timeline') {
+            const idxA = TIMELINE_INDEX.has(String(a.id)) ? TIMELINE_INDEX.get(String(a.id)) : Infinity;
+            const idxB = TIMELINE_INDEX.has(String(b.id)) ? TIMELINE_INDEX.get(String(b.id)) : Infinity;
+            return idxA - idxB;
+        }
+        const dateA = a.releaseDate || '9999-99-99';
+        const dateB = b.releaseDate || '9999-99-99';
+        return dateA.localeCompare(dateB);
     });
 
     const title = mode === 'timeline' ? 'Ordine Cronologico (Timeline)' : 'Ordine di Uscita (1986 — 2027)';
     const sub = mode === 'timeline'
         ? 'Ordinato per epoca in-universe: prima la Sacra Linea Temporale MCU, poi gli universi paralleli.'
-        : 'Tutti i 162 prodotti Marvel in ordine cronologico di distribuzione originale.';
+        : `Tutti i ${CATALOG.length} prodotti Marvel in ordine cronologico di distribuzione originale.`;
 
     const rows = sorted.map(item => {
         const sec = getSectionMeta(item.section);
@@ -902,6 +910,7 @@ function renderFlatSortedView(items, mode) {
     </section>
     `;
 }
+
 
 function updateFilterUI() {
     document.querySelectorAll('.view-btn').forEach(btn => {
