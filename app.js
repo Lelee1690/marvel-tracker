@@ -703,7 +703,6 @@ function updateGlobalStats() {
     }
 
     const pct = total ? Math.round((watchedCount / total) * 100) : 0;
-    document.getElementById('headerTotalBadge').textContent = `Aggiornato a Dicembre 2026 • ${total} Titoli`;
     document.getElementById('globalPercent').textContent = `${pct}%`;
     document.getElementById('globalWatchedCount').textContent = watchedCount;
     document.getElementById('globalTotalCount').textContent = total;
@@ -1641,7 +1640,144 @@ btnSettingsConfirmYes.addEventListener('click', async () => {
 });
 
 /*************************************************************************
- * 10. AVVIO APPLICAZIONE & RIPRISTINO SESSIONE
+ * 10. PATCH NOTES BADGE & MODALE
+ *************************************************************************/
+function escapeHtml(text) {
+    return String(text ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function getPatchNotesList() {
+    return typeof PATCH_NOTES !== 'undefined' && Array.isArray(PATCH_NOTES)
+        ? PATCH_NOTES
+        : [];
+}
+
+function renderPatchNotesModalContent() {
+    const container = document.getElementById('patchNotesContent');
+    if (!container) return;
+
+    const notes = getPatchNotesList();
+    if (notes.length === 0) {
+        container.innerHTML = `
+            <p class="text-xs text-slate-400 text-center py-6">Nessuna patch note disponibile al momento.</p>
+        `;
+        return;
+    }
+
+    const renderChangesList = (changes, isLatest) => {
+        if (!Array.isArray(changes) || changes.length === 0) return '';
+        const dotColor = isLatest ? 'bg-sky-400' : 'bg-slate-500';
+        const textColor = isLatest ? 'text-slate-200' : 'text-slate-300';
+        const itemsHtml = changes
+            .map(item => `
+                <li class="flex items-start gap-2.5 text-xs sm:text-[13px] ${textColor} leading-relaxed">
+                    <span class="w-1.5 h-1.5 rounded-full ${dotColor} mt-1.5 shrink-0"></span>
+                    <span>${escapeHtml(item)}</span>
+                </li>
+            `)
+            .join('');
+        return `<ul class="space-y-2">${itemsHtml}</ul>`;
+    };
+
+    const [latest, ...previous] = notes;
+
+    let html = `
+        <article class="p-4 rounded-xl bg-sky-500/10 border border-sky-400/30 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                    Ultima patch
+                </span>
+                ${latest.date ? `<span class="text-[11px] font-semibold text-slate-400">${escapeHtml(latest.date)}</span>` : ''}
+            </div>
+            <div class="space-y-1">
+                <h3 class="font-display text-2xl sm:text-3xl tracking-wide text-white leading-none">${escapeHtml(latest.version)}</h3>
+                ${latest.subtitle ? `<p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(latest.subtitle)}</p>` : ''}
+            </div>
+            ${renderChangesList(latest.changes, true)}
+        </article>
+    `;
+
+    if (previous.length > 0) {
+        const previousHtml = previous
+            .map(patch => `
+                <article class="p-4 rounded-xl bg-slate-950/65 border border-white/10 space-y-2.5">
+                    <div class="flex flex-wrap items-baseline justify-between gap-2">
+                        <h4 class="font-display text-xl tracking-wide text-slate-100 leading-none">${escapeHtml(patch.version)}</h4>
+                        ${patch.date ? `<span class="text-[11px] font-medium text-slate-400">${escapeHtml(patch.date)}</span>` : ''}
+                    </div>
+                    ${patch.subtitle ? `<p class="text-xs text-slate-400 leading-relaxed">${escapeHtml(patch.subtitle)}</p>` : ''}
+                    ${renderChangesList(patch.changes, false)}
+                </article>
+            `)
+            .join('');
+
+        html += `
+            <div class="space-y-3 pt-1">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-[11px] font-bold uppercase tracking-widest text-slate-400">Versioni precedenti</span>
+                    <div class="h-px flex-1 bg-white/10"></div>
+                </div>
+                <div class="space-y-3">
+                    ${previousHtml}
+                </div>
+            </div>
+        `;
+    }
+
+    container.innerHTML = html;
+}
+
+function openPatchNotesModal() {
+    const modal = document.getElementById('patchNotesModal');
+    if (!modal) return;
+    renderPatchNotesModalContent();
+    modal.classList.remove('hidden');
+}
+
+function closePatchNotesModal() {
+    const modal = document.getElementById('patchNotesModal');
+    if (!modal) return;
+    modal.classList.add('hidden');
+}
+
+function initPatchNotes() {
+    const notes = getPatchNotesList();
+    const latestBadgeText = notes[0]?.badgeText || notes[0]?.version || 'Patch Notes';
+
+    document.querySelectorAll('[data-patch-badge-text]').forEach(el => {
+        el.textContent = latestBadgeText;
+    });
+
+    document.querySelectorAll('[data-open-patch-notes]').forEach(btn => {
+        btn.addEventListener('click', openPatchNotesModal);
+    });
+
+    const modal = document.getElementById('patchNotesModal');
+    const closeBtn = document.getElementById('btnClosePatchNotesModal');
+
+    if (closeBtn) {
+        closeBtn.addEventListener('click', closePatchNotesModal);
+    }
+    if (modal) {
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closePatchNotesModal();
+        });
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+            closePatchNotesModal();
+        }
+    });
+}
+
+/*************************************************************************
+ * 11. AVVIO APPLICAZIONE & RIPRISTINO SESSIONE
  *************************************************************************/
 function initAppVersion() {
     document.querySelectorAll('[data-app-version]').forEach(el => {
@@ -1651,6 +1787,7 @@ function initAppVersion() {
 
 async function bootstrapApp() {
     initAppVersion();
+    initPatchNotes();
     populateSecurityQuestionSelects();
     initPasswordToggles();
     initPwaAssets();
